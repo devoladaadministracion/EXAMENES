@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXAMEN MODULAR LITERATURA I</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']]
+    }
+  };
+</script>
+<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<style>
+  :root {
+    --navy-dark: #0a192f;
+    --navy-main: #112240;
+    --navy-light: #233554;
+    --gold-brand: #C89200;
+    --gold-hover: #a67900;
+    --text-white: #f8fafc;
+    --text-muted: #8892b0;
+    --card-bg: #ffffff;
+    --text-dark: #1e293b;
+    --success: #15803d;
+    --danger: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #0a192f;
+    background-image: url('https://lh3.googleusercontent.com/d/1wkdatYNVsMiU8K9p5O2KXFvS9gnz3Y5_');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    margin: 0;
+    padding: 0;
+    color: var(--text-dark);
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .container { max-width: 860px; margin: 0 auto; padding: 20px 15px 50px; }
+  .network-status {
+    position: fixed; top: 12px; left: 12px; z-index: 1000;
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(17, 34, 64, 0.92); color: #fff;
+    padding: 6px 14px; border-radius: 999px; font-size: 0.8em; font-weight: 600;
+    border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+  .status-dot { width: 10px; height: 10px; border-radius: 50%; background-color: var(--success); }
+  .status-dot.offline { background-color: var(--danger); }
+  .hero-banner-wrap { width: 100%; border-radius: 12px 12px 0 0; overflow: hidden; border-top: 5px solid var(--gold-brand); background: var(--navy-main); min-height: 60px; }
+  .hero-banner-wrap img { width: 100%; height: auto; display: block; }
+  .card { background: var(--card-bg); border-radius: 0 0 12px 12px; padding: 28px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+  .card-standalone { border-radius: 12px; border-top: 5px solid var(--gold-brand); margin-top: 20px; }
+  h2 { margin-top: 0; color: var(--navy-main); font-size: 1.25em; }
+  .alert-box { background: #fffbeb; border-left: 4px solid var(--gold-brand); padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; font-size: 0.9em; color: #92400e; font-weight: 600; }
+  label { font-weight: 600; font-size: 0.9em; color: var(--navy-main); display: block; margin-top: 12px; }
+  input[type=text] { width: 100%; padding: 12px 14px; font-size: 0.95em; border: 2px solid #cbd5e1; border-radius: 8px; margin-top: 6px; }
+  input[type=text]:focus { border-color: var(--gold-brand); outline: none; }
+  button { cursor: pointer; border: none; border-radius: 8px; padding: 12px 24px; font-size: 1em; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-gold { background-color: #C89200; color: #ffffff; width: 100%; font-size: 1.1em; padding: 14px; margin-top: 20px; }
+  .btn-gold:hover { background-color: var(--gold-hover); }
+  .btn-secondary { background: #e2e8f0; color: var(--navy-main); }
+  .btn-secondary:hover { background: #cbd5e1; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  #examScreen, #resultScreen { display: none; }
+  .exam-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: var(--navy-main); color: var(--text-white); padding: 14px 18px; border-radius: 10px; border-left: 4px solid var(--gold-brand); margin-bottom: 15px; }
+  .timer-badge {
+    background: var(--navy-light);
+    color: var(--gold-brand);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.95em;
+    border: 1px solid rgba(200, 146, 0, 0.4);
+  }
+  .timer-badge.warning {
+    background: #7f1d1d;
+    color: #fecaca;
+    border-color: #ef4444;
+  }
+  .progressBarWrap { background: var(--navy-light); border-radius: 999px; height: 8px; overflow: hidden; margin-bottom: 18px; }
+  #progressBar { height: 100%; background: linear-gradient(90deg, #a67900, var(--gold-brand)); width: 0%; transition: width 0.25s ease; }
+  .qMeta { display: flex; justify-content: space-between; color: var(--gold-brand); font-size: 0.85em; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; gap: 10px; }
+  .qText { font-size: 1.12em; margin-bottom: 15px; line-height: 1.6; color: var(--navy-dark); font-weight: 600; }
+  .qImageWrap { text-align: center; margin: 15px 0 20px; }
+  .qImageWrap img { max-width: 100%; max-height: 340px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+  .options label { display: flex; align-items: center; padding: 13px 16px; margin-bottom: 10px; border: 2px solid #e2e8f0; border-radius: 10px; cursor: pointer; background: #f8fafc; }
+  .options label.selected { border-color: var(--gold-brand); background: #fef9c3; font-weight: 600; }
+  .options input { margin-right: 12px; transform: scale(1.2); accent-color: var(--gold-brand); }
+  .navRow { display: flex; justify-content: space-between; margin-top: 25px; gap: 10px; flex-wrap: wrap; }
+  #palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 5px; margin: 14px 0; }
+  #palette button { padding: 8px 0; font-size: 0.85em; background: #e2e8f0; color: var(--navy-main); border-radius: 6px; }
+  #palette button.answered { background: var(--navy-main); color: var(--gold-brand); font-weight: bold; }
+  #palette button.current { outline: 3px solid var(--gold-brand); }
+  details.paletteWrap summary { cursor: pointer; font-weight: 600; color: var(--navy-main); margin-bottom: 10px; }
+  .scoreBig { font-size: 3em; font-weight: 800; color: var(--navy-main); text-align: center; margin: 15px 0 5px; }
+  .scoreBig.fail { color: var(--danger); }
+  .sync-status { padding: 12px; border-radius: 8px; margin: 15px 0; font-size: 0.9em; text-align: center; background: #f1f5f9; color: #475569; }
+  .sync-status.ok { background: #dcfce7; color: #166534; font-weight: 600; }
+  .sync-status.err { background: #fee2e2; color: #991b1b; }
+  .btn-report-float {
+    position: fixed; bottom: 20px; right: 20px; z-index: 1000;
+    background-color: var(--danger); color: #ffffff; padding: 10px 18px;
+    border-radius: 999px; font-size: 0.88em; font-weight: 600;
+    box-shadow: 0 4px 15px rgba(185, 28, 28, 0.4); display: inline-flex;
+    align-items: center; gap: 6px; border: none; cursor: pointer;
+  }
+  .report-modal {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(10, 25, 47, 0.75); z-index: 2000; justify-content: center; align-items: center; padding: 15px;
+  }
+  .report-modal-content {
+    background: #ffffff; border-radius: 12px; width: 100%; max-width: 650px; padding: 24px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4); border-top: 5px solid var(--gold-brand); position: relative;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .report-modal-content textarea {
+    width: 100%; height: 100px; border: 2px solid #cbd5e1; border-radius: 8px;
+    padding: 10px; font-family: inherit; font-size: 0.9em; margin: 10px 0 15px; resize: none; outline: none;
+  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+</style>
+</head>
+<body>
+
+<div class="network-status" id="netStatus">
+  <div class="status-dot" id="netDot"></div>
+  <span id="netText">Conectado</span>
+</div>
+
+<div class="container">
+  <div class="hero-banner-wrap">
+    <img id="bannerImage" src="" alt="Banner de Literatura">
+  </div>
+
+  <div class="card" id="startScreen">
+    <h2 id="examTitleHeading">EXAMEN MODULAR LITERATURA I</h2>
+    <div class="alert-box">⚠️ Cuentas con un tiempo límite de <strong>1 hora (60 minutos)</strong> y necesitas conexión a internet para registrar tu calificación.</div>
+    <p id="examDescription" style="color: #475569; font-size: 0.92em; line-height: 1.5;"></p>
+
+    <label for="studentNameInput">Nombre completo del alumno:</label>
+    <input type="text" id="studentNameInput" placeholder="Ej. Juan Pérez García" required>
+
+    <label for="studentGroupInput">Grupo:</label>
+    <input type="text" id="studentGroupInput" placeholder="Ej. Grupo 101" required>
+
+    <button class="btn-gold" onclick="startExam()">Comenzar Evaluación</button>
+  </div>
+
+  <div id="examScreen">
+    <div class="exam-header">
+      <div>👤 <span id="displayName"></span> | <span id="displayGroup" style="opacity: 0.85;"></span></div>
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <span style="font-size: 0.85em; color: var(--gold-brand); font-weight: 600;" id="headerMateriaTema"></span>
+        <div class="timer-badge" id="timerDisplay">⏱️ 01:00:00</div>
+      </div>
+    </div>
+
+    <div class="progressBarWrap"><div id="progressBar"></div></div>
+    <div class="card card-standalone" id="questionCard">
+      <details class="paletteWrap">
+        <summary>🗺️ Ver mapa de preguntas</summary>
+        <div id="palette"></div>
+      </details>
+      <div class="qMeta">
+        <span id="metaMateriaTema">Evaluación</span>
+        <span id="qCounter" style="white-space: nowrap;"></span>
+      </div>
+      <div class="qText" id="qText"></div>
+      <div id="qImageContainer" class="qImageWrap" style="display:none;"></div>
+      <div class="options" id="qOptions"></div>
+      <div class="navRow">
+        <button class="btn-secondary" id="prevBtn" onclick="goPrev()">◀ Anterior</button>
+        <button class="btn-danger" id="submitExamBtn" onclick="confirmSubmit()">Finalizar y Entregar</button>
+        <button class="btn-secondary" id="nextBtn" onclick="goNext()">Siguiente ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-standalone" id="resultScreen">
+    <h2>Resumen de Evaluación</h2>
+    <p id="resultDetails" style="color: #475569; font-size: 0.95em;"></p>
+    <div class="scoreBig" id="scoreBig"></div>
+    <div id="syncStatus" class="sync-status">Guardando resultados en Google Sheets...</div>
+  </div>
+</div>
+
+<!-- Botón y Modal de Reporte de Errores -->
+<button class="btn-report-float" onclick="openReportModal()">⚠️ Reportar error</button>
+
+<div class="report-modal" id="reportModal">
+  <div class="report-modal-content">
+    <h3>⚠️ Reportar error o problema</h3>
+    <p style="font-size: 0.88em; color: #475569; margin-bottom: 8px;">Describe el error detectado:</p>
+    <textarea id="reportComment" placeholder="Escribe aquí tu observación..."></textarea>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeReportModal()">Cancelar</button>
+      <button class="btn-danger" id="btnSendReport" onclick="submitReport()">Enviar reporte</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =========================================================
+// PANEL DE CONFIGURACIÓN PRINCIPAL
+// =========================================================
+const EXAM_TITULO_PRINCIPAL = "EXAMEN MODULAR LITERATURA I";
+const EXAM_MATERIA          = "Literatura";
+const EXAM_TEMA             = "EXAMEN MODULAR LITERATURA I";
+const EXAM_BANNER           = "https://lh3.googleusercontent.com/d/1SCjanIDihhIZxj9rdLamZpYyoomgaQNE";
+const GOOGLE_SCRIPT_URL     = "https://script.google.com/macros/s/AKfycbyoV6DPQbLVYFQiIr4lmzx7aopuWF7c0iBK1-i79ZrnFLDrl6wRB5oFPkUdKImSEZQd/exec";
+const EXAM_DURATION_SEC     = 3600; // 1 hora (60 minutos)
+
+// =========================================================
+// BANCO DE PREGUNTAS (40 REACTIVOS — SIN EXPLICACIONES)
+// =========================================================
+const questions = [
+  {
+    "q": "1. Lee: «El desperdicio de alimentos representa un problema ambiental y económico. Por ello, es indispensable que los consumidores planifiquen sus compras y aprovechen los productos que tienen en casa».<br>¿Cuál es el propósito predominante del texto?",
+    "opts": [
+      "Explicar las causas económicas del desperdicio.",
+      "Persuadir al lector para modificar sus hábitos.",
+      "Describir los efectos ambientales del consumo.",
+      "Informar sobre los niveles de desperdicio."
+    ],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "2. Un estudiante presenta ante un comité académico una solicitud de beca utilizando expresiones coloquiales propias de una conversación entre amigos. ¿Qué propiedad textual se ve afectada principalmente?",
+    "opts": [
+      "Cabalidad.",
+      "Coherencia.",
+      "Organización textual.",
+      "Adecuación."
+    ],
+    "correct": 3,
+    "img": null
+  },
+  {
+    "q": "3. Una convocatoria señala los requisitos de inscripción, los documentos necesarios y el lugar de entrega, pero omite las fechas del registro. ¿Qué propiedad textual resulta afectada?",
+    "opts": [
+      "Cabalidad.",
+      "Adecuación.",
+      "Coherencia.",
+      "Disposición espacial."
+    ],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "4. Identifica el enunciado que rompe la coherencia temática del párrafo.<br><br>I. La lectura frecuente favorece la ampliación del vocabulario.<br>II. También permite reconocer diferentes estructuras sintácticas.<br>III. La industria automotriz ha incorporado nuevas tecnologías.<br>IV. Estos beneficios contribuyen al desarrollo de la expresión escrita.",
+    "opts": [
+      "I.",
+      "II.",
+      "III.",
+      "IV."
+    ],
+    "correct": 2,
+    "img": null
+  },
+  {
+    "q": "5. «El acceso a internet se ha convertido en una herramienta fundamental para la educación. Sin embargo, numerosas comunidades carecen de infraestructura tecnológica. Para atender esta situación, es necesario ampliar las redes de conectividad y establecer espacios públicos de acceso digital».<br>¿Qué estructura textual predomina?",
+    "opts": [
+      "Problema-solución.",
+      "Comparación-contraste.",
+      "Secuencia cronológica.",
+      "Enumeración descriptiva."
+    ],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "6. En un periódico, los encabezados, las columnas, los subtítulos y los pies de fotografía permiten jerarquizar visualmente la información. ¿Con qué propiedad textual se relacionan estos elementos?",
+    "opts": [
+      "Cabalidad.",
+      "Coherencia.",
+      "Adecuación.",
+      "Disposición espacial."
+    ],
+    "correct": 3,
+    "img": null
+  },
+  {
+    "q": "7. ¿Qué función de la lengua predomina en el enunciado: «La palabra hemeroteca designa un lugar donde se conservan periódicos y otras publicaciones periódicas»?",
+    "opts": [
+      "Referencial.",
+      "Metalingüística.",
+      "Apelativa.",
+      "Fática."
+    ],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "8. ¿Qué función de la lengua predomina en: «La noche bordaba estrellas sobre el manto silencioso del cielo»?",
+    "opts": [
+      "Emotiva.",
+      "Referencial.",
+      "Poética.",
+      "Metalingüística."
+    ],
+    "correct": 2,
+    "img": null
+  },
+  {
+    "q": "9. Ordena los enunciados para construir un texto coherente.<br><br>1. Como consecuencia, disminuyó la disponibilidad de agua.<br>2. Durante varios meses, las precipitaciones fueron inferiores al promedio.<br>3. Ante esta situación, las autoridades establecieron medidas de ahorro.<br>4. Dichas medidas incluyeron restricciones en el riego de jardines.",
+    "opts": [
+      "1, 3, 2, 4.",
+      "2, 4, 1, 3.",
+      "3, 1, 4, 2.",
+      "2, 1, 3, 4."
+    ],
+    "correct": 3,
+    "img": null
+  },
+  {
+    "q": "10. Un artículo científico explica el funcionamiento de las vacunas mediante terminología especializada. Posteriormente, el autor prepara una versión para niños utilizando ejemplos cotidianos y expresiones sencillas. ¿Qué propiedad textual orienta principalmente esta modificación?",
+    "opts": [
+      "Adecuación.",
+      "Cabalidad.",
+      "Coherencia.",
+      "Disposición espacial."
+    ],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "11. «El ejercicio físico regular contribuye a mejorar la salud cardiovascular. Además, favorece el descanso nocturno y ayuda a reducir el estrés. Por estas razones, conviene incorporarlo a las actividades cotidianas».<br>¿Cuál es la intención comunicativa predominante?",
+    "opts": [
+      "Describir diferentes modalidades deportivas.",
+      "Narrar una experiencia relacionada con la salud.",
+      "Convencer al lector de realizar actividad física.",
+      "Explicar los mecanismos biológicos del ejercicio."
+    ],
+    "correct": 2,
+    "img": null
+  },
+  {
+    "q": "12. ¿Qué función de la lengua predomina en la expresión «¿Bueno? ¿Me escuchas?», pronunciada al comenzar una llamada telefónica?",
+    "opts": [
+      "Apelativa.",
+      "Fática.",
+      "Emotiva.",
+      "Referencial."
+    ],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "13. «El incremento del transporte público constituye una oportunidad para reducir la contaminación. Sin embargo, las autoridades deben garantizar que las nuevas rutas respondan a las necesidades de los habitantes». El texto aparece sin firma y expresa la postura institucional del periódico. ¿A qué género pertenece?",
+    "opts": [
+      "Artículo de opinión.",
+      "Reportaje.",
+      "Crónica.",
+      "Editorial."
+    ],
+    "correct": 3,
+    "img": null
+  },
+  {
+    "q": "14. «La contaminación atmosférica puede originarse por las emisiones industriales, el uso de combustibles fósiles y los incendios forestales. Entre sus consecuencias se encuentran el deterioro de la calidad del aire y el aumento de enfermedades respiratorias».<br>¿Qué forma de organización textual predomina?",
+    "opts": [
+      "Comparación-contraste.",
+      "Causa-efecto.",
+      "Problema-solución.",
+      "Secuencia temporal."
+    ],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "15. Un instructivo contiene la indicación: «Mezcle los ingredientes y coloque la preparación en el horno». No especifica la temperatura ni el tiempo de cocción, datos indispensables para preparar correctamente el alimento. ¿Qué propiedad debe corregirse?",
+    "opts": [
+      "Coherencia.",
+      "Adecuación.",
+      "Cabalidad.",
+      "Disposición espacial."
+    ],
+    "correct": 2,
+    "img": null
+  },
+  {
+    "q": "16. Selecciona el conector que permite mantener la coherencia: «La biblioteca amplió su horario de atención; __________, el número de visitantes no aumentó durante el primer mes».",
+    "opts": [
+      "Sin embargo.",
+      "Por consiguiente.",
+      "Asimismo.",
+      "En efecto."
+    ],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "17. Relaciona las funciones de la lengua con los enunciados.<br><br>1. Referencial. 2. Emotiva. 3. Apelativa. 4. Poética.<br>a. ¡Qué alegría volver a verte!<br>b. Entrega el documento antes del viernes.<br>c. La Tierra gira alrededor del Sol.<br>d. Tus palabras son semillas de esperanza.",
+    "opts": [
+      "1a, 2c, 3d, 4b.",
+      "1c, 2b, 3a, 4d.",
+      "1d, 2a, 3b, 4c.",
+      "1c, 2a, 3b, 4d."
+    ],
+    "correct": 3,
+    "img": null
+  },
+  {
+    "q": "18. Un manual presenta sus instrucciones en un solo párrafo extenso. Para facilitar su consulta, el editor conserva íntegramente las palabras y su orden, pero incorpora saltos de línea, sangrías y espacios entre los pasos. ¿Qué propiedad textual modifica directamente?",
+    "opts": [
+      "Cabalidad.",
+      "Disposición espacial.",
+      "Coherencia.",
+      "Adecuación lingüística."
+    ],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "19. «La incorporación de herramientas digitales en las aulas no garantiza por sí misma mejores aprendizajes. Para que estas tecnologías sean efectivas, deben integrarse mediante estrategias pedagógicas que respondan a objetivos específicos».<br>¿Cuál es la tesis del texto?",
+    "opts": [
+      "Las herramientas digitales sustituyen las estrategias pedagógicas.",
+      "La incorporación de tecnología garantiza mejores aprendizajes.",
+      "La eficacia educativa de la tecnología depende de su integración pedagógica.",
+      "Los objetivos educativos deben establecerse a partir de la tecnología disponible."
+    ],
+    "correct": 2,
+    "img": null
+  },
+  {
+    "q": "20. «Las bibliotecas públicas desempeñan una función fundamental en la sociedad: ofrecen acceso gratuito a materiales de consulta, proporcionan espacios de estudio y favorecen el acercamiento de la población a diversas manifestaciones culturales».<br>¿Cuál es el propósito predominante del texto?",
+    "opts": [
+      "Informar sobre las funciones sociales de las bibliotecas.",
+      "Persuadir al lector para que visite una biblioteca.",
+      "Narrar el desarrollo histórico de las bibliotecas.",
+      "Instruir al usuario sobre los servicios bibliotecarios."
+    ],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "21. Lee: «Para solicitar la devolución, conserve su comprobante, complete el formulario y entréguelo en el módulo de atención».<br>¿Cuál es la intención predominante?",
+    "opts": [
+      "Justificar una política comercial.",
+      "Describir un servicio al consumidor.",
+      "Valorar la atención del establecimiento.",
+      "Orientar al lector en un procedimiento."
+    ],
+    "correct": 3,
+    "img": null
+  },
+  {
+    "q": "22. ¿Cuál es la expresión más adecuada para solicitar formalmente una revisión de calificación a un profesor?",
+    "opts": [
+      "Solicito atentamente la revisión de mi evaluación.",
+      "Oiga, ¿qué onda con los puntos que me quitó?",
+      "A ver si me cambia la nota, ¿sale?",
+      "Profe, échame la mano con mi calificación."
+    ],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "23. Un folleto dirigido a especialistas utiliza términos técnicos precisos. ¿Qué modificación sería pertinente si se destinara al público general?",
+    "opts": [
+      "Eliminar las conclusiones del folleto.",
+      "Reordenar los párrafos alfabéticamente.",
+      "Explicar los tecnicismos mediante ejemplos accesibles.",
+      "Conservar los tecnicismos sin ninguna explicación."
+    ],
+    "correct": 2,
+    "img": null
+  },
+  {
+    "q": "24. Un aviso anuncia la suspensión de clases en un plantel, pero no indica qué día se suspenderán. ¿Qué dato debe incorporarse para garantizar su cabalidad?",
+    "opts": [
+      "El nombre de quien diseñó el aviso.",
+      "La fecha de la suspensión.",
+      "El tipo de letra empleado.",
+      "La opinión de los estudiantes."
+    ],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "25. Un texto promete explicar dos causas de la erosión del suelo, pero desarrolla únicamente una y termina. ¿Qué propiedad presenta una deficiencia directa?",
+    "opts": [
+      "Cabalidad.",
+      "Adecuación.",
+      "Disposición espacial.",
+      "Coherencia local."
+    ],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "26. ¿Qué enunciado contradice la idea central de un texto que sostiene que el agua es un recurso limitado y debe conservarse?",
+    "opts": [
+      "La captación de lluvia puede disminuir el consumo de agua potable.",
+      "La reparación de fugas evita pérdidas innecesarias.",
+      "El ahorro contribuye a preservar las reservas disponibles.",
+      "Las reservas de agua son inagotables y no requieren medidas de ahorro."
+    ],
+    "correct": 3,
+    "img": null
+  },
+  {
+    "q": "27. Completa el fragmento: «El museo cerró temporalmente debido a una falla eléctrica. __________, las visitas programadas fueron canceladas».",
+    "opts": [
+      "En cambio.",
+      "Por ejemplo.",
+      "Por consiguiente.",
+      "No obstante."
+    ],
+    "correct": 2,
+    "img": null
+  },
+  {
+    "q": "28. Lee: «A diferencia de los libros impresos, los digitales permiten modificar el tamaño de letra. Ambos formatos, sin embargo, transmiten contenidos escritos».<br>¿Qué estructura predomina?",
+    "opts": [
+      "Causa-efecto.",
+      "Comparación-contraste.",
+      "Problema-solución.",
+      "Secuencia cronológica."
+    ],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "29. Ordena las partes de un texto expositivo.<br><br>1. Presentación de los resultados y explicación de sus causas.<br>2. Recapitulación de los hallazgos principales.<br>3. Introducción del tema y delimitación del problema.",
+    "opts": [
+      "1, 3, 2.",
+      "2, 1, 3.",
+      "2, 3, 1.",
+      "3, 1, 2."
+    ],
+    "correct": 3,
+    "img": null
+  },
+  {
+    "q": "30. Lee: «En 1990 comenzó la restauración del edificio. Cinco años después se inauguró la primera sala. En 2002 concluyeron las obras».<br>¿Qué estructura organiza el fragmento?",
+    "opts": [
+      "Secuencia cronológica.",
+      "Enumeración de características.",
+      "Comparación-contraste.",
+      "Problema-solución."
+    ],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "31. En una revista, el editor destaca una cita mediante un recuadro y un tamaño de letra mayor, sin alterar su contenido. ¿Qué aspecto modifica directamente?",
+    "opts": [
+      "El propósito comunicativo.",
+      "La coherencia temática.",
+      "La disposición espacial.",
+      "La cabalidad informativa."
+    ],
+    "correct": 2,
+    "img": null
+  },
+  {
+    "q": "32. ¿Qué función de la lengua predomina en «¡Cuánto lamento haber perdido aquella oportunidad!»?",
+    "opts": [
+      "Poética.",
+      "Emotiva.",
+      "Apelativa.",
+      "Fática."
+    ],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "33. ¿Qué función predomina en «El informe registra una disminución de cinco puntos porcentuales en el índice de abandono escolar»?",
+    "opts": [
+      "Referencial.",
+      "Metalingüística.",
+      "Emotiva.",
+      "Apelativa."
+    ],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "34. Relaciona cada enunciado con su función predominante.<br><br>1. Fática. 2. Metalingüística. 3. Apelativa.<br>a. Apaga las luces al salir.<br>b. ¿Sigues ahí? (durante una llamada).<br>c. «Árbol» es un sustantivo común.",
+    "opts": [
+      "1a, 2b, 3c.",
+      "1c, 2a, 3b.",
+      "1b, 2a, 3c.",
+      "1b, 2c, 3a."
+    ],
+    "correct": 3,
+    "img": null
+  },
+  {
+    "q": "35. Lee el fragmento periodístico ficticio: «El ayuntamiento inauguró ayer una biblioteca pública en el centro de la ciudad. El recinto cuenta con tres salas de lectura y comenzará a recibir usuarios el lunes».<br>¿A qué género corresponde principalmente?",
+    "opts": [
+      "Crónica.",
+      "Editorial.",
+      "Noticia.",
+      "Artículo de opinión."
+    ],
+    "correct": 2,
+    "img": null
+  },
+  {
+    "q": "36. Un periodista investiga la escasez de agua durante tres meses, consulta estadísticas, entrevista a especialistas y vecinos, y presenta antecedentes y consecuencias del problema. ¿Qué género describe esta práctica?",
+    "opts": [
+      "Noticia breve.",
+      "Reportaje.",
+      "Editorial.",
+      "Columna de opinión."
+    ],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "37. Lee: «A las ocho comenzaron a llegar los corredores. Media hora después, la plaza estaba llena. Cuando sonó la señal de salida, los aplausos acompañaron a los primeros participantes».<br>¿Qué género periodístico se caracteriza por esta reconstrucción temporal de un acontecimiento presenciado?",
+    "opts": [
+      "Crónica.",
+      "Entrevista.",
+      "Editorial.",
+      "Artículo de opinión."
+    ],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "38. Un texto firmado por una periodista sostiene que la ciudad debería ampliar sus ciclovías y presenta argumentos para defender esa postura personal. ¿A qué género pertenece?",
+    "opts": [
+      "Noticia.",
+      "Reportaje informativo.",
+      "Entrevista.",
+      "Artículo de opinión."
+    ],
+    "correct": 3,
+    "img": null
+  },
+  {
+    "q": "39. ¿Cuál de los siguientes enunciados expresa una opinión y no un dato verificable por sí mismo?",
+    "opts": [
+      "La exposición abrió el martes.",
+      "El recinto cuenta con cuatro salas.",
+      "La exposición es la propuesta cultural más interesante del año.",
+      "La entrada cuesta cincuenta pesos."
+    ],
+    "correct": 2,
+    "img": null
+  },
+  {
+    "q": "40. En una noticia organizada mediante la pirámide invertida, ¿qué información debe aparecer prioritariamente en la entrada?",
+    "opts": [
+      "Los antecedentes menos relevantes del acontecimiento.",
+      "Los datos esenciales del acontecimiento noticioso.",
+      "La valoración personal del periodista.",
+      "Los detalles complementarios de las fuentes."
+    ],
+    "correct": 1,
+    "img": null
+  }
+];
+
+// =========================================================
+// LÓGICA DEL SISTEMA (TEMPORIZADOR DE 1 HORA)
+// =========================================================
+let currentIndex = 0;
+let studentName = "";
+let studentGroup = "";
+let answers = new Array(questions.length).fill(null);
+let finished = false;
+let remainingSeconds = EXAM_DURATION_SEC;
+let timerInterval = null;
+const letters = ["A", "B", "C", "D"];
+
+document.addEventListener("DOMContentLoaded", () => {
+  const bannerEl = document.getElementById("bannerImage");
+  if (EXAM_BANNER) {
+    bannerEl.src = EXAM_BANNER;
+    bannerEl.parentElement.style.display = "block";
+  } else {
+    bannerEl.parentElement.style.display = "none";
+  }
+  document.title = EXAM_TITULO_PRINCIPAL;
+  document.getElementById("examTitleHeading").textContent = EXAM_TITULO_PRINCIPAL;
+  document.getElementById("examDescription").innerHTML = "Evaluación correspondiente a <strong>" + EXAM_TITULO_PRINCIPAL + "</strong>. Consta de <strong>" + questions.length + " reactivos</strong> y un tiempo máximo de <strong>1 hora</strong>. Al finalizar, tu calificación se registrará directamente en el sistema.";
+  document.getElementById("metaMateriaTema").textContent = EXAM_MATERIA + " · Modular I";
+  document.getElementById("headerMateriaTema").textContent = EXAM_TITULO_PRINCIPAL;
+  updateTimerDisplay();
+});
+
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('copy', e => { if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') e.preventDefault(); });
+document.addEventListener('cut', e => { if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') e.preventDefault(); });
+document.addEventListener('selectstart', e => { if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') e.preventDefault(); });
+document.addEventListener('keydown', e => {
+  if (e.keyCode === 123 || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j' || e.key === 'C' || e.key === 'c')) || (e.ctrlKey && (e.key === 'U' || e.key === 'u' || e.key === 'S' || e.key === 's'))) { e.preventDefault(); return false; }
+});
+window.addEventListener('beforeunload', function (e) {
+  if (!finished && document.getElementById('examScreen').style.display === 'block') {
+    e.preventDefault(); e.returnValue = '¿Seguro que quieres salir del examen?'; return e.returnValue;
+  }
+});
+
+function updateOnlineStatus() {
+  const dot = document.getElementById('netDot');
+  const text = document.getElementById('netText');
+  if (navigator.onLine) { dot.className = 'status-dot'; text.textContent = 'Conectado'; } 
+  else { dot.className = 'status-dot offline'; text.textContent = 'Sin conexión'; }
+}
+window.addEventListener('online', updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+updateOnlineStatus();
+
+function formatTime(totalSecs) {
+  const hrs = Math.floor(totalSecs / 3600);
+  const mins = Math.floor((totalSecs % 3600) / 60);
+  const secs = totalSecs % 60;
+  return String(hrs).padStart(2, '0') + ":" + String(mins).padStart(2, '0') + ":" + String(secs).padStart(2, '0');
+}
+
+function updateTimerDisplay() {
+  const display = document.getElementById('timerDisplay');
+  display.textContent = "⏱️ " + formatTime(remainingSeconds);
+  display.classList.toggle('warning', remainingSeconds <= 300);
+}
+
+function startTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    if (finished) {
+      clearInterval(timerInterval);
+      return;
+    }
+    remainingSeconds--;
+    updateTimerDisplay();
+    if (remainingSeconds <= 0) {
+      clearInterval(timerInterval);
+      alert("⏰ El tiempo de 1 hora ha finalizado. Tu evaluación se enviará automáticamente.");
+      finishExam();
+    }
+  }, 1000);
+}
+
+function startExam() {
+  const nameInput = document.getElementById('studentNameInput');
+  const groupInput = document.getElementById('studentGroupInput');
+  if (!nameInput.value.trim() || !groupInput.value.trim()) {
+    alert("Por favor completa tu Nombre y Grupo antes de iniciar.");
+    return;
+  }
+  studentName = nameInput.value.trim();
+  studentGroup = groupInput.value.trim();
+
+  document.getElementById('displayName').textContent = studentName;
+  document.getElementById('displayGroup').textContent = studentGroup;
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('examScreen').style.display = 'block';
+
+  buildPalette();
+  renderQuestion();
+  startTimer();
+}
+
+function renderQuestion() {
+  const q = questions[currentIndex];
+  document.getElementById('qCounter').textContent = "Reactivo " + (currentIndex + 1) + " de " + questions.length;
+  document.getElementById('qText').innerHTML = q.q;
+
+  const imgContainer = document.getElementById('qImageContainer');
+  if (q.img) {
+    imgContainer.innerHTML = '<img src="' + q.img + '" alt="Figura del reactivo">';
+    imgContainer.style.display = 'block';
+  } else {
+    imgContainer.innerHTML = '';
+    imgContainer.style.display = 'none';
+  }
+
+  const optWrap = document.getElementById('qOptions');
+  optWrap.innerHTML = '';
+  q.opts.forEach((optText, i) => {
+    const label = document.createElement('label');
+    label.className = answers[currentIndex] === i ? 'selected' : '';
+    label.innerHTML = '<input type="radio" name="opt" value="' + i + '" ' + (answers[currentIndex] === i ? 'checked' : '') + '><span><strong>' + letters[i] + ')</strong> ' + optText + '</span>';
+    label.onclick = () => selectAnswer(i);
+    optWrap.appendChild(label);
+  });
+
+  document.getElementById('prevBtn').disabled = currentIndex === 0;
+  document.getElementById('nextBtn').textContent = currentIndex === questions.length - 1 ? 'Último reactivo' : 'Siguiente ▶';
+  document.getElementById('progressBar').style.width = Math.round((answers.filter(a => a !== null).length / questions.length) * 100) + '%';
+  refreshPalette();
+  
+  if (window.MathJax && typeof MathJax.typesetPromise === 'function') {
+    MathJax.typesetPromise([document.getElementById('questionCard')]).catch((err) => console.log(err.message));
+  }
+}
+
+function selectAnswer(i) { answers[currentIndex] = i; renderQuestion(); }
+function goNext() { if (currentIndex < questions.length - 1) { currentIndex++; renderQuestion(); } }
+function goPrev() { if (currentIndex > 0) { currentIndex--; renderQuestion(); } }
+
+function buildPalette() {
+  const palette = document.getElementById('palette');
+  palette.innerHTML = '';
+  questions.forEach((q, i) => {
+    const btn = document.createElement('button');
+    btn.textContent = i + 1;
+    btn.onclick = () => { currentIndex = i; renderQuestion(); };
+    btn.id = 'pal-' + i;
+    palette.appendChild(btn);
+  });
+}
+
+function refreshPalette() {
+  questions.forEach((_, i) => {
+    const btn = document.getElementById('pal-' + i);
+    if(btn) {
+      btn.classList.toggle('answered', answers[i] !== null);
+      btn.classList.toggle('current', i === currentIndex);
+    }
+  });
+}
+
+function confirmSubmit() {
+  const unanswered = answers.filter(a => a === null).length;
+  const msg = unanswered > 0
+    ? "Tienes " + unanswered + " reactivo(s) sin responder. ¿Deseas finalizar y enviar de todos modos?"
+    : "¿Estás seguro de finalizar y enviar tu evaluación?";
+  if (window.confirm(msg)) {
+    finishExam();
+  }
+}
+
+function finishExam() {
+  if (finished) return;
+  finished = true;
+  if (timerInterval) clearInterval(timerInterval);
+
+  document.getElementById('examScreen').style.display = 'none';
+  document.getElementById('resultScreen').style.display = 'block';
+
+  let totalCorrect = 0;
+
+  questions.forEach((q, i) => { 
+    if (answers[i] === q.correct) totalCorrect++; 
+  });
+  
+  const pct = ((totalCorrect / questions.length) * 100).toFixed(1);
+  const tiempoUsado = formatTime(EXAM_DURATION_SEC - remainingSeconds);
+
+  document.getElementById('resultDetails').innerHTML = "<strong>Materia:</strong> " + EXAM_MATERIA + "<br><strong>Examen:</strong> " + EXAM_TITULO_PRINCIPAL + "<br><strong>Alumno:</strong> " + studentName + " | <strong>Grupo:</strong> " + studentGroup + "<br><strong>Tiempo utilizado:</strong> " + tiempoUsado;
+  document.getElementById('scoreBig').textContent = totalCorrect + "/" + questions.length + " (" + pct + "%)";
+  document.getElementById('scoreBig').classList.toggle('fail', parseFloat(pct) < 60);
+
+  sendDataToGoogleSheets({
+    fecha: new Date().toLocaleDateString(),
+    materia: EXAM_MATERIA,
+    tema: EXAM_TEMA,
+    nombre: studentName,
+    grupo: studentGroup,
+    tiempoUtilizado: tiempoUsado,
+    puntajeGeneral: totalCorrect + "/" + questions.length + " (" + pct + "%)"
+  });
+}
+
+function sendDataToGoogleSheets(payload) {
+  const syncEl = document.getElementById('syncStatus');
+  syncEl.textContent = "Sincronizando con Google Sheets...";
+
+  fetch(GOOGLE_SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  })
+  .then(() => {
+    syncEl.className = "sync-status ok";
+    syncEl.textContent = "Calificación enviada con éxito";
+  })
+  .catch(err => {
+    syncEl.className = "sync-status err";
+    syncEl.textContent = "⚠️ Error al registrar: " + err.message;
+  });
+}
+
+function openReportModal() { document.getElementById('reportModal').style.display = 'flex'; }
+function closeReportModal() { document.getElementById('reportModal').style.display = 'none'; }
+
+function submitReport() {
+  const comment = document.getElementById('reportComment').value.trim();
+  if (!comment) { alert("Escribe tu observación antes de enviar."); return; }
+  
+  const sendBtn = document.getElementById('btnSendReport');
+  sendBtn.disabled = true;
+  sendBtn.textContent = "Enviando...";
+
+  const payload = {
+    tipo: "reporte_error",
+    fecha: new Date().toLocaleDateString(),
+    examen: EXAM_TITULO_PRINCIPAL,
+    nombre: studentName || "Anónimo",
+    grupo: studentGroup || "Sin grupo",
+    ubicacion: "Reactivo " + (currentIndex + 1),
+    comentario: comment
+  };
+
+  fetch(GOOGLE_SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  })
+  .then(() => {
+    alert("✅ Reporte enviado con éxito.");
+    closeReportModal();
+  })
+  .catch(err => {
+    alert("⚠️ Error: " + err.message);
+  })
+  .finally(() => {
+    sendBtn.disabled = false;
+    sendBtn.textContent = "Enviar reporte";
+  });
+}
+</script>
+</body>
+</html>
