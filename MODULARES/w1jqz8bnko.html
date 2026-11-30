@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXAMEN MODULAR HISTORIA UNIVERSAL I</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']]
+    }
+  };
+</script>
+<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<style>
+  :root {
+    --navy-dark: #0a192f;
+    --navy-main: #112240;
+    --navy-light: #233554;
+    --gold-brand: #C89200;
+    --gold-hover: #a67900;
+    --text-white: #f8fafc;
+    --text-muted: #8892b0;
+    --card-bg: #ffffff;
+    --text-dark: #1e293b;
+    --success: #15803d;
+    --danger: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #0a192f;
+    background-image: url('https://lh3.googleusercontent.com/d/1wkdatYNVsMiU8K9p5O2KXFvS9gnz3Y5_');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    margin: 0;
+    padding: 0;
+    color: var(--text-dark);
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .container { max-width: 860px; margin: 0 auto; padding: 20px 15px 50px; }
+  .network-status {
+    position: fixed; top: 12px; left: 12px; z-index: 1000;
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(17, 34, 64, 0.92); color: #fff;
+    padding: 6px 14px; border-radius: 999px; font-size: 0.8em; font-weight: 600;
+    border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+  .status-dot { width: 10px; height: 10px; border-radius: 50%; background-color: var(--success); }
+  .status-dot.offline { background-color: var(--danger); }
+  .hero-banner-wrap { width: 100%; border-radius: 12px 12px 0 0; overflow: hidden; border-top: 5px solid var(--gold-brand); background: var(--navy-main); min-height: 60px; }
+  .hero-banner-wrap img { width: 100%; height: auto; display: block; }
+  .card { background: var(--card-bg); border-radius: 0 0 12px 12px; padding: 28px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+  .card-standalone { border-radius: 12px; border-top: 5px solid var(--gold-brand); margin-top: 20px; }
+  h2 { margin-top: 0; color: var(--navy-main); font-size: 1.25em; }
+  .alert-box { background: #fffbeb; border-left: 4px solid var(--gold-brand); padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; font-size: 0.9em; color: #92400e; font-weight: 600; }
+  label { font-weight: 600; font-size: 0.9em; color: var(--navy-main); display: block; margin-top: 12px; }
+  input[type=text] { width: 100%; padding: 12px 14px; font-size: 0.95em; border: 2px solid #cbd5e1; border-radius: 8px; margin-top: 6px; }
+  input[type=text]:focus { border-color: var(--gold-brand); outline: none; }
+  button { cursor: pointer; border: none; border-radius: 8px; padding: 12px 24px; font-size: 1em; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-gold { background-color: #C89200; color: #ffffff; width: 100%; font-size: 1.1em; padding: 14px; margin-top: 20px; }
+  .btn-gold:hover { background-color: var(--gold-hover); }
+  .btn-secondary { background: #e2e8f0; color: var(--navy-main); }
+  .btn-secondary:hover { background: #cbd5e1; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  #examScreen, #resultScreen { display: none; }
+  .exam-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: var(--navy-main); color: var(--text-white); padding: 14px 18px; border-radius: 10px; border-left: 4px solid var(--gold-brand); margin-bottom: 15px; }
+  .timer-badge {
+    background: var(--navy-light);
+    color: var(--gold-brand);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.95em;
+    border: 1px solid rgba(200, 146, 0, 0.4);
+  }
+  .timer-badge.warning {
+    background: #7f1d1d;
+    color: #fecaca;
+    border-color: #ef4444;
+  }
+  .progressBarWrap { background: var(--navy-light); border-radius: 999px; height: 8px; overflow: hidden; margin-bottom: 18px; }
+  #progressBar { height: 100%; background: linear-gradient(90deg, #a67900, var(--gold-brand)); width: 0%; transition: width 0.25s ease; }
+  .qMeta { display: flex; justify-content: space-between; color: var(--gold-brand); font-size: 0.85em; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; gap: 10px; }
+  .qText { font-size: 1.12em; margin-bottom: 15px; line-height: 1.6; color: var(--navy-dark); font-weight: 600; }
+  .qImageWrap { text-align: center; margin: 15px 0 20px; }
+  .qImageWrap img { max-width: 100%; max-height: 340px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+  .options label { display: flex; align-items: center; padding: 13px 16px; margin-bottom: 10px; border: 2px solid #e2e8f0; border-radius: 10px; cursor: pointer; background: #f8fafc; }
+  .options label.selected { border-color: var(--gold-brand); background: #fef9c3; font-weight: 600; }
+  .options input { margin-right: 12px; transform: scale(1.2); accent-color: var(--gold-brand); }
+  .navRow { display: flex; justify-content: space-between; margin-top: 25px; gap: 10px; flex-wrap: wrap; }
+  #palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 5px; margin: 14px 0; }
+  #palette button { padding: 8px 0; font-size: 0.85em; background: #e2e8f0; color: var(--navy-main); border-radius: 6px; }
+  #palette button.answered { background: var(--navy-main); color: var(--gold-brand); font-weight: bold; }
+  #palette button.current { outline: 3px solid var(--gold-brand); }
+  details.paletteWrap summary { cursor: pointer; font-weight: 600; color: var(--navy-main); margin-bottom: 10px; }
+  .scoreBig { font-size: 3em; font-weight: 800; color: var(--navy-main); text-align: center; margin: 15px 0 5px; }
+  .scoreBig.fail { color: var(--danger); }
+  .sync-status { padding: 12px; border-radius: 8px; margin: 15px 0; font-size: 0.9em; text-align: center; background: #f1f5f9; color: #475569; }
+  .sync-status.ok { background: #dcfce7; color: #166534; font-weight: 600; }
+  .sync-status.err { background: #fee2e2; color: #991b1b; }
+  .btn-report-float {
+    position: fixed; bottom: 20px; right: 20px; z-index: 1000;
+    background-color: var(--danger); color: #ffffff; padding: 10px 18px;
+    border-radius: 999px; font-size: 0.88em; font-weight: 600;
+    box-shadow: 0 4px 15px rgba(185, 28, 28, 0.4); display: inline-flex;
+    align-items: center; gap: 6px; border: none; cursor: pointer;
+  }
+  .report-modal {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(10, 25, 47, 0.75); z-index: 2000; justify-content: center; align-items: center; padding: 15px;
+  }
+  .report-modal-content {
+    background: #ffffff; border-radius: 12px; width: 100%; max-width: 650px; padding: 24px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4); border-top: 5px solid var(--gold-brand); position: relative;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .report-modal-content textarea {
+    width: 100%; height: 100px; border: 2px solid #cbd5e1; border-radius: 8px;
+    padding: 10px; font-family: inherit; font-size: 0.9em; margin: 10px 0 15px; resize: none; outline: none;
+  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+</style>
+</head>
+<body>
+
+<div class="network-status" id="netStatus">
+  <div class="status-dot" id="netDot"></div>
+  <span id="netText">Conectado</span>
+</div>
+
+<div class="container">
+  <div class="hero-banner-wrap">
+    <img id="bannerImage" src="" alt="Banner de Historia Universal">
+  </div>
+
+  <div class="card" id="startScreen">
+    <h2 id="examTitleHeading">EXAMEN MODULAR HISTORIA UNIVERSAL I</h2>
+    <div class="alert-box">⚠️ Cuentas con un tiempo límite de <strong>1 hora (60 minutos)</strong> y necesitas conexión a internet para registrar tu calificación.</div>
+    <p id="examDescription" style="color: #475569; font-size: 0.92em; line-height: 1.5;"></p>
+
+    <label for="studentNameInput">Nombre completo del alumno:</label>
+    <input type="text" id="studentNameInput" placeholder="Ej. Juan Pérez García" required>
+
+    <label for="studentGroupInput">Grupo:</label>
+    <input type="text" id="studentGroupInput" placeholder="Ej. Grupo 101" required>
+
+    <button class="btn-gold" onclick="startExam()">Comenzar Evaluación</button>
+  </div>
+
+  <div id="examScreen">
+    <div class="exam-header">
+      <div>👤 <span id="displayName"></span> | <span id="displayGroup" style="opacity: 0.85;"></span></div>
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <span style="font-size: 0.85em; color: var(--gold-brand); font-weight: 600;" id="headerMateriaTema"></span>
+        <div class="timer-badge" id="timerDisplay">⏱️ 01:00:00</div>
+      </div>
+    </div>
+
+    <div class="progressBarWrap"><div id="progressBar"></div></div>
+    <div class="card card-standalone" id="questionCard">
+      <details class="paletteWrap">
+        <summary>🗺️ Ver mapa de preguntas</summary>
+        <div id="palette"></div>
+      </details>
+      <div class="qMeta">
+        <span id="metaMateriaTema">Evaluación</span>
+        <span id="qCounter" style="white-space: nowrap;"></span>
+      </div>
+      <div class="qText" id="qText"></div>
+      <div id="qImageContainer" class="qImageWrap" style="display:none;"></div>
+      <div class="options" id="qOptions"></div>
+      <div class="navRow">
+        <button class="btn-secondary" id="prevBtn" onclick="goPrev()">◀ Anterior</button>
+        <button class="btn-danger" id="submitExamBtn" onclick="confirmSubmit()">Finalizar y Entregar</button>
+        <button class="btn-secondary" id="nextBtn" onclick="goNext()">Siguiente ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-standalone" id="resultScreen">
+    <h2>Resumen de Evaluación</h2>
+    <p id="resultDetails" style="color: #475569; font-size: 0.95em;"></p>
+    <div class="scoreBig" id="scoreBig"></div>
+    <div id="syncStatus" class="sync-status">Guardando resultados en Google Sheets...</div>
+  </div>
+</div>
+
+<!-- Botón y Modal de Reporte de Errores -->
+<button class="btn-report-float" onclick="openReportModal()">⚠️ Reportar error</button>
+
+<div class="report-modal" id="reportModal">
+  <div class="report-modal-content">
+    <h3>⚠️ Reportar error o problema</h3>
+    <p style="font-size: 0.88em; color: #475569; margin-bottom: 8px;">Describe el error detectado:</p>
+    <textarea id="reportComment" placeholder="Escribe aquí tu observación..."></textarea>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeReportModal()">Cancelar</button>
+      <button class="btn-danger" id="btnSendReport" onclick="submitReport()">Enviar reporte</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =========================================================
+// PANEL DE CONFIGURACIÓN PRINCIPAL
+// =========================================================
+const EXAM_TITULO_PRINCIPAL = "EXAMEN MODULAR HISTORIA UNIVERSAL I";
+const EXAM_MATERIA          = "Historia Universal";
+const EXAM_TEMA             = "EXAMEN MODULAR HISTORIA UNIVERSAL I";
+const EXAM_BANNER           = "https://lh3.googleusercontent.com/d/1NYNHyM5xS3dVErmQCoXt8PLN08VX9atQ";
+const GOOGLE_SCRIPT_URL     = "https://script.google.com/macros/s/AKfycbyoV6DPQbLVYFQiIr4lmzx7aopuWF7c0iBK1-i79ZrnFLDrl6wRB5oFPkUdKImSEZQd/exec";
+const EXAM_DURATION_SEC     = 3600; // 1 hora (60 minutos)
+
+// =========================================================
+// BANCO DE PREGUNTAS (17 REACTIVOS — SIN EXPLICACIONES)
+// =========================================================
+const questions = [
+  {
+    "q": "1. Los historiadores construyen explicaciones sobre los procesos históricos mediante la:",
+    "opts": [
+      "intervención de los restos materiales antiguos.",
+      "interpretación de las fuentes.",
+      "explicación subjetiva de los datos.",
+      "omisión de las fuentes secundarias."
+    ],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "2. Selecciona el par de ejemplos que corresponde exclusivamente a fuentes primarias para el estudio de un acontecimiento histórico:",
+    "opts": [
+      "Un libro de texto escolar y una enciclopedia digital.",
+      "Un documental reciente y una tesis universitaria de historia.",
+      "Una biografía escrita dos siglos después y un artículo de revista académica.",
+      "Un diario personal de la época y un decreto oficial firmado durante el suceso."
+    ],
+    "correct": 3,
+    "img": null
+  },
+  {
+    "q": "3. Si un historiador actual analiza la pandemia de 2020 utilizando memes, notas de voz y publicaciones en redes sociales creadas durante el confinamiento, está trabajando con:",
+    "opts": [
+      "Fuentes primarias, porque se produjeron en el momento mismo de los hechos.",
+      "Fuentes secundarias, porque se trata de materiales digitales y no de documentos en papel.",
+      "Fuentes terciarias, porque no fueron redactadas por autoridades gubernamentales.",
+      "Testimonios sin validez histórica, ya que incluyen elementos informales o humorísticos."
+    ],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "4. Completar el enunciado:<br>El ________ corriente historiográfica planteada por Karl Marx y Friedrich Engels, sostiene que el motor del cambio histórico es la ________ y las relaciones económicas de producción.",
+    "opts": [
+      "positivismo - evolución biológica",
+      "historicismo - voluntad individual",
+      "materialismo histórico - lucha de clases",
+      "estructuralismo - geografía física"
+    ],
+    "correct": 2,
+    "img": null
+  },
+  {
+    "q": "5. Relaciona cada corriente historiográfica con su planteamiento principal:<br><br><strong>Corrientes:</strong><br>1. Positivismo<br>2. Escuela de los Annales<br>3. Historicismo<br><br><strong>Planteamientos:</strong><br>a. Cada acontecimiento histórico es único e irrepetible y debe comprenderse desde su propio contexto.<br>b. Busca explicar los hechos a partir de datos verificables y documentos escritos, imitando el método de las ciencias naturales.<br>c. Propone una historia total que integra la vida cotidiana, la geografía, el clima y los procesos de larga duración.",
+    "opts": ["1a, 2b, 3c", "1b, 2c, 3a", "1c, 2a, 3b", "1b, 2a, 3c"],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "6. La caída de Constantinopla o Bizancio en poder de los musulmanes hacia 1453 dio inicio a la Edad",
+    "opts": ["Media.", "Moderna.", "Antigua.", "Contemporánea."],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "7. Durante los siglos XVI y XVII, el absolutismo monárquico en Europa se legitimó principalmente mediante:",
+    "opts": [
+      "La teoría del derecho divino, que afirmaba que la autoridad del rey provenía directamente de Dios.",
+      "El principio de soberanía popular respaldado por elecciones parlamentarias",
+      "La división estricta entre el poder Ejecutivo, Legislativo y Judicial",
+      "Un contrato social firmado entre el monarca y el campesinado"
+    ],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "8. Representa uno de los principios básicos de la Ilustración.",
+    "opts": [
+      "La razón como instrumento para conocer el mundo.",
+      "La organización del saber empírico y filosófico.",
+      "La transición de las ideas científicas a la fe religiosa.",
+      "El surgimiento del humanismo renacentista."
+    ],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "9. Relaciona a cada pensador ilustrado con su aportación política o filosófica más representativa:<br><br><strong>Pensadores:</strong><br>1. Montesquieu<br>2. Jean-Jacques Rousseau<br>3. Voltaire<br>4. John Locke<br><br><strong>Aportaciones:</strong><br>a. Defensa de los derechos naturales del individuo: vida, libertad y propiedad.<br>b. División del poder del Estado en Ejecutivo, Legislativo y Judicial.<br>c. Crítica al fanatismo religioso, defensa de la tolerancia y de la libertad de expresión.<br>d. Teoría del contrato social y principio de la soberanía popular.",
+    "opts": [
+      "1d, 2b, 3c, 4a",
+      "1b, 2d, 3c, 4a",
+      "1b, 2c, 3d, 4a",
+      "1a, 2d, 3b, 4c"
+    ],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "10. ¿Cuál fue la importancia de La Enciclopedia, dirigida por Denis Diderot y Jean le Rond d'Alembert en el siglo XVIII?",
+    "opts": [
+      "Reunió textos religiosos aprobados por la monarquía francesa para reforzar la fe.",
+      "Sirvió como constitución política oficial de las monarquías absolutistas europeas.",
+      "Se limitó a recopilar biografías de la nobleza y las familias reales europeas.",
+      "Difundió el saber científico, filosófico y técnico de su época frente al oscurantismo."
+    ],
+    "correct": 3,
+    "img": null
+  },
+  {
+    "q": "11. El despotismo ilustrado del siglo XVIII se resume en la frase \"Todo para el pueblo, pero sin el pueblo\", lo cual significa que los monarcas:",
+    "opts": [
+      "Aplicaron reformas ilustradas sin renunciar a su poder absoluto.",
+      "Cedieron el gobierno a asambleas electas con un papel simbólico.",
+      "Abolieron las monarquías para instalar repúblicas federales en Europa.",
+      "Rechazaron reformas económicas para mantener el feudalismo medieval."
+    ],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "12. ¿De qué manera influyó la Guerra de los Siete Años (1756-1763) en el inicio del conflicto entre Gran Bretaña y sus Trece Colonias en Norteamérica?",
+    "opts": [
+      "Gran Bretaña perdió la guerra y cedió el control comercial de las colonias a Francia.",
+      "Las colonias firmaron una alianza militar con España antes de concluir el conflicto.",
+      "Gran Bretaña ganó la guerra, pero quedó endeudada e impuso nuevos impuestos a las colonias.",
+      "La Corona concedió autonomía fiscal a los colonos como pago por su apoyo militar."
+    ],
+    "correct": 2,
+    "img": null
+  },
+  {
+    "q": "13. Identifica las medidas fiscales y de control británico que detonaron el descontento en las Trece Colonias antes de 1774:<br><br>1. Ley del Timbre (impuesto a papel sellado, periódicos y documentos legales)<br>2. Ley del Azúcar y Ley del Té<br>3. Ley de Acuartelamiento (obligación de hospedar y alimentar a tropas inglesas)<br>4. Promulgación del Código Napoleónico<br>5. Convocatoria a los Estados Generales",
+    "opts": ["1, 2, 3", "1, 3, 4", "2, 4, 5", "3, 4, 5"],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "14. Además de los nuevos impuestos, ¿qué factor económico impulsó el descontento de la burguesía de las Trece Colonias frente a la Corona británica?",
+    "opts": [
+      "La abolición inmediata del comercio privado dentro de las ciudades coloniales.",
+      "La prohibición de practicar la agricultura comercial en las colonias del sur.",
+      "La competencia comercial desleal impulsada por las colonias francesas de Canadá.",
+      "El mercantilismo británico, que imponía monopolios y frenaba el comercio colonial."
+    ],
+    "correct": 3,
+    "img": null
+  },
+  {
+    "q": "15. ¿Qué hecho ocurrido en 1773, protagonizado por los Hijos de la Libertad, detonó el inicio de la fase crítica del conflicto entre Gran Bretaña y sus Trece Colonias?",
+    "opts": [
+      "El Motín del Té en Boston",
+      "La toma de la Bastilla",
+      "La firma de la Carta Magna",
+      "La convocatoria a los Estados Generales"
+    ],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "16. <em>ADICIONALES (Solo para el grupo B, que ya concluyó el tema de las Trece Colonias)</em><br>¿Qué potencias europeas apoyaron militar y económicamente a las Trece Colonias tras la victoria colonial en la Batalla de Saratoga (1777)?",
+    "opts": [
+      "Rusia, Austria y Prusia.",
+      "Portugal, Italia y Suecia.",
+      "Francia, España y Holanda.",
+      "Alemania, Bélgica y Dinamarca."
+    ],
+    "correct": 2,
+    "img": null
+  },
+  {
+    "q": "17. <em>ADICIONALES (Solo para el grupo B, que ya concluyó el tema de las Trece Colonias)</em><br>¿Qué sistema de gobierno instauró la Constitución de Estados Unidos de 1787?",
+    "opts": [
+      "Una monarquía parlamentaria vitalicia sin constitución escrita.",
+      "Una república federal con división en tres poderes.",
+      "Un imperio centralista encabezado por una nobleza hereditaria.",
+      "Una confederación teocrática bajo tutela del Parlamento británico."
+    ],
+    "correct": 1,
+    "img": null
+  }
+];
+
+// =========================================================
+// LÓGICA DEL SISTEMA (TEMPORIZADOR DE 1 HORA)
+// =========================================================
+let currentIndex = 0;
+let studentName = "";
+let studentGroup = "";
+let answers = new Array(questions.length).fill(null);
+let finished = false;
+let remainingSeconds = EXAM_DURATION_SEC;
+let timerInterval = null;
+const letters = ["A", "B", "C", "D"];
+
+document.addEventListener("DOMContentLoaded", () => {
+  const bannerEl = document.getElementById("bannerImage");
+  if (EXAM_BANNER) {
+    bannerEl.src = EXAM_BANNER;
+    bannerEl.parentElement.style.display = "block";
+  } else {
+    bannerEl.parentElement.style.display = "none";
+  }
+  document.title = EXAM_TITULO_PRINCIPAL;
+  document.getElementById("examTitleHeading").textContent = EXAM_TITULO_PRINCIPAL;
+  document.getElementById("examDescription").innerHTML = "Evaluación correspondiente a <strong>" + EXAM_TITULO_PRINCIPAL + "</strong>. Consta de <strong>" + questions.length + " reactivos</strong> y un tiempo máximo de <strong>1 hora</strong>. Al finalizar, tu calificación se registrará directamente en el sistema.";
+  document.getElementById("metaMateriaTema").textContent = EXAM_MATERIA + " · Modular I";
+  document.getElementById("headerMateriaTema").textContent = EXAM_TITULO_PRINCIPAL;
+  updateTimerDisplay();
+});
+
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('copy', e => { if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') e.preventDefault(); });
+document.addEventListener('cut', e => { if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') e.preventDefault(); });
+document.addEventListener('selectstart', e => { if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') e.preventDefault(); });
+document.addEventListener('keydown', e => {
+  if (e.keyCode === 123 || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j' || e.key === 'C' || e.key === 'c')) || (e.ctrlKey && (e.key === 'U' || e.key === 'u' || e.key === 'S' || e.key === 's'))) { e.preventDefault(); return false; }
+});
+window.addEventListener('beforeunload', function (e) {
+  if (!finished && document.getElementById('examScreen').style.display === 'block') {
+    e.preventDefault(); e.returnValue = '¿Seguro que quieres salir del examen?'; return e.returnValue;
+  }
+});
+
+function updateOnlineStatus() {
+  const dot = document.getElementById('netDot');
+  const text = document.getElementById('netText');
+  if (navigator.onLine) { dot.className = 'status-dot'; text.textContent = 'Conectado'; } 
+  else { dot.className = 'status-dot offline'; text.textContent = 'Sin conexión'; }
+}
+window.addEventListener('online', updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+updateOnlineStatus();
+
+function formatTime(totalSecs) {
+  const hrs = Math.floor(totalSecs / 3600);
+  const mins = Math.floor((totalSecs % 3600) / 60);
+  const secs = totalSecs % 60;
+  return String(hrs).padStart(2, '0') + ":" + String(mins).padStart(2, '0') + ":" + String(secs).padStart(2, '0');
+}
+
+function updateTimerDisplay() {
+  const display = document.getElementById('timerDisplay');
+  display.textContent = "⏱️ " + formatTime(remainingSeconds);
+  display.classList.toggle('warning', remainingSeconds <= 300);
+}
+
+function startTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    if (finished) {
+      clearInterval(timerInterval);
+      return;
+    }
+    remainingSeconds--;
+    updateTimerDisplay();
+    if (remainingSeconds <= 0) {
+      clearInterval(timerInterval);
+      alert("⏰ El tiempo de 1 hora ha finalizado. Tu evaluación se enviará automáticamente.");
+      finishExam();
+    }
+  }, 1000);
+}
+
+function startExam() {
+  const nameInput = document.getElementById('studentNameInput');
+  const groupInput = document.getElementById('studentGroupInput');
+  if (!nameInput.value.trim() || !groupInput.value.trim()) {
+    alert("Por favor completa tu Nombre y Grupo antes de iniciar.");
+    return;
+  }
+  studentName = nameInput.value.trim();
+  studentGroup = groupInput.value.trim();
+
+  document.getElementById('displayName').textContent = studentName;
+  document.getElementById('displayGroup').textContent = studentGroup;
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('examScreen').style.display = 'block';
+
+  buildPalette();
+  renderQuestion();
+  startTimer();
+}
+
+function renderQuestion() {
+  const q = questions[currentIndex];
+  document.getElementById('qCounter').textContent = "Reactivo " + (currentIndex + 1) + " de " + questions.length;
+  document.getElementById('qText').innerHTML = q.q;
+
+  const imgContainer = document.getElementById('qImageContainer');
+  if (q.img) {
+    imgContainer.innerHTML = '<img src="' + q.img + '" alt="Figura del reactivo">';
+    imgContainer.style.display = 'block';
+  } else {
+    imgContainer.innerHTML = '';
+    imgContainer.style.display = 'none';
+  }
+
+  const optWrap = document.getElementById('qOptions');
+  optWrap.innerHTML = '';
+  q.opts.forEach((optText, i) => {
+    const label = document.createElement('label');
+    label.className = answers[currentIndex] === i ? 'selected' : '';
+    label.innerHTML = '<input type="radio" name="opt" value="' + i + '" ' + (answers[currentIndex] === i ? 'checked' : '') + '><span><strong>' + letters[i] + ')</strong> ' + optText + '</span>';
+    label.onclick = () => selectAnswer(i);
+    optWrap.appendChild(label);
+  });
+
+  document.getElementById('prevBtn').disabled = currentIndex === 0;
+  document.getElementById('nextBtn').textContent = currentIndex === questions.length - 1 ? 'Último reactivo' : 'Siguiente ▶';
+  document.getElementById('progressBar').style.width = Math.round((answers.filter(a => a !== null).length / questions.length) * 100) + '%';
+  refreshPalette();
+  
+  if (window.MathJax && typeof MathJax.typesetPromise === 'function') {
+    MathJax.typesetPromise([document.getElementById('questionCard')]).catch((err) => console.log(err.message));
+  }
+}
+
+function selectAnswer(i) { answers[currentIndex] = i; renderQuestion(); }
+function goNext() { if (currentIndex < questions.length - 1) { currentIndex++; renderQuestion(); } }
+function goPrev() { if (currentIndex > 0) { currentIndex--; renderQuestion(); } }
+
+function buildPalette() {
+  const palette = document.getElementById('palette');
+  palette.innerHTML = '';
+  questions.forEach((q, i) => {
+    const btn = document.createElement('button');
+    btn.textContent = i + 1;
+    btn.onclick = () => { currentIndex = i; renderQuestion(); };
+    btn.id = 'pal-' + i;
+    palette.appendChild(btn);
+  });
+}
+
+function refreshPalette() {
+  questions.forEach((_, i) => {
+    const btn = document.getElementById('pal-' + i);
+    if(btn) {
+      btn.classList.toggle('answered', answers[i] !== null);
+      btn.classList.toggle('current', i === currentIndex);
+    }
+  });
+}
+
+function confirmSubmit() {
+  const unanswered = answers.filter(a => a === null).length;
+  const msg = unanswered > 0
+    ? "Tienes " + unanswered + " reactivo(s) sin responder. ¿Deseas finalizar y enviar de todos modos?"
+    : "¿Estás seguro de finalizar y enviar tu evaluación?";
+  if (window.confirm(msg)) {
+    finishExam();
+  }
+}
+
+function finishExam() {
+  if (finished) return;
+  finished = true;
+  if (timerInterval) clearInterval(timerInterval);
+
+  document.getElementById('examScreen').style.display = 'none';
+  document.getElementById('resultScreen').style.display = 'block';
+
+  let totalCorrect = 0;
+
+  questions.forEach((q, i) => { 
+    if (answers[i] === q.correct) totalCorrect++; 
+  });
+  
+  const pct = ((totalCorrect / questions.length) * 100).toFixed(1);
+  const tiempoUsado = formatTime(EXAM_DURATION_SEC - remainingSeconds);
+
+  document.getElementById('resultDetails').innerHTML = "<strong>Materia:</strong> " + EXAM_MATERIA + "<br><strong>Examen:</strong> " + EXAM_TITULO_PRINCIPAL + "<br><strong>Alumno:</strong> " + studentName + " | <strong>Grupo:</strong> " + studentGroup + "<br><strong>Tiempo utilizado:</strong> " + tiempoUsado;
+  document.getElementById('scoreBig').textContent = totalCorrect + "/" + questions.length + " (" + pct + "%)";
+  document.getElementById('scoreBig').classList.toggle('fail', parseFloat(pct) < 60);
+
+  sendDataToGoogleSheets({
+    fecha: new Date().toLocaleDateString(),
+    materia: EXAM_MATERIA,
+    tema: EXAM_TEMA,
+    nombre: studentName,
+    grupo: studentGroup,
+    tiempoUtilizado: tiempoUsado,
+    puntajeGeneral: totalCorrect + "/" + questions.length + " (" + pct + "%)"
+  });
+}
+
+function sendDataToGoogleSheets(payload) {
+  const syncEl = document.getElementById('syncStatus');
+  syncEl.textContent = "Sincronizando con Google Sheets...";
+
+  fetch(GOOGLE_SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  })
+  .then(() => {
+    syncEl.className = "sync-status ok";
+    syncEl.textContent = "Calificación enviada con éxito";
+  })
+  .catch(err => {
+    syncEl.className = "sync-status err";
+    syncEl.textContent = "⚠️ Error al registrar: " + err.message;
+  });
+}
+
+function openReportModal() { document.getElementById('reportModal').style.display = 'flex'; }
+function closeReportModal() { document.getElementById('reportModal').style.display = 'none'; }
+
+function submitReport() {
+  const comment = document.getElementById('reportComment').value.trim();
+  if (!comment) { alert("Escribe tu observación antes de enviar."); return; }
+  
+  const sendBtn = document.getElementById('btnSendReport');
+  sendBtn.disabled = true;
+  sendBtn.textContent = "Enviando...";
+
+  const payload = {
+    tipo: "reporte_error",
+    fecha: new Date().toLocaleDateString(),
+    examen: EXAM_TITULO_PRINCIPAL,
+    nombre: studentName || "Anónimo",
+    grupo: studentGroup || "Sin grupo",
+    ubicacion: "Reactivo " + (currentIndex + 1),
+    comentario: comment
+  };
+
+  fetch(GOOGLE_SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  })
+  .then(() => {
+    alert("✅ Reporte enviado con éxito.");
+    closeReportModal();
+  })
+  .catch(err => {
+    alert("⚠️ Error: " + err.message);
+  })
+  .finally(() => {
+    sendBtn.disabled = false;
+    sendBtn.textContent = "Enviar reporte";
+  });
+}
+</script>
+</body>
+</html>
