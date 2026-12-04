@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXAMEN MODULAR BIOLOGÍA I</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']]
+    }
+  };
+</script>
+<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<style>
+  :root {
+    --navy-dark: #0a192f;
+    --navy-main: #112240;
+    --navy-light: #233554;
+    --gold-brand: #C89200;
+    --gold-hover: #a67900;
+    --text-white: #f8fafc;
+    --text-muted: #8892b0;
+    --card-bg: #ffffff;
+    --text-dark: #1e293b;
+    --success: #15803d;
+    --danger: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #0a192f;
+    background-image: url('https://lh3.googleusercontent.com/d/1wkdatYNVsMiU8K9p5O2KXFvS9gnz3Y5_');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    margin: 0;
+    padding: 0;
+    color: var(--text-dark);
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .container { max-width: 860px; margin: 0 auto; padding: 20px 15px 50px; }
+  .network-status {
+    position: fixed; top: 12px; left: 12px; z-index: 1000;
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(17, 34, 64, 0.92); color: #fff;
+    padding: 6px 14px; border-radius: 999px; font-size: 0.8em; font-weight: 600;
+    border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+  .status-dot { width: 10px; height: 10px; border-radius: 50%; background-color: var(--success); }
+  .status-dot.offline { background-color: var(--danger); }
+  .hero-banner-wrap { width: 100%; border-radius: 12px 12px 0 0; overflow: hidden; border-top: 5px solid var(--gold-brand); background: var(--navy-main); min-height: 60px; }
+  .hero-banner-wrap img { width: 100%; height: auto; display: block; }
+  .card { background: var(--card-bg); border-radius: 0 0 12px 12px; padding: 28px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+  .card-standalone { border-radius: 12px; border-top: 5px solid var(--gold-brand); margin-top: 20px; }
+  h2 { margin-top: 0; color: var(--navy-main); font-size: 1.25em; }
+  .alert-box { background: #fffbeb; border-left: 4px solid var(--gold-brand); padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; font-size: 0.9em; color: #92400e; font-weight: 600; }
+  label { font-weight: 600; font-size: 0.9em; color: var(--navy-main); display: block; margin-top: 12px; }
+  input[type=text] { width: 100%; padding: 12px 14px; font-size: 0.95em; border: 2px solid #cbd5e1; border-radius: 8px; margin-top: 6px; }
+  input[type=text]:focus { border-color: var(--gold-brand); outline: none; }
+  button { cursor: pointer; border: none; border-radius: 8px; padding: 12px 24px; font-size: 1em; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-gold { background-color: #C89200; color: #ffffff; width: 100%; font-size: 1.1em; padding: 14px; margin-top: 20px; }
+  .btn-gold:hover { background-color: var(--gold-hover); }
+  .btn-secondary { background: #e2e8f0; color: var(--navy-main); }
+  .btn-secondary:hover { background: #cbd5e1; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  #examScreen, #resultScreen { display: none; }
+  .exam-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: var(--navy-main); color: var(--text-white); padding: 14px 18px; border-radius: 10px; border-left: 4px solid var(--gold-brand); margin-bottom: 15px; }
+  .timer-badge {
+    background: var(--navy-light);
+    color: var(--gold-brand);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.95em;
+    border: 1px solid rgba(200, 146, 0, 0.4);
+  }
+  .timer-badge.warning {
+    background: #7f1d1d;
+    color: #fecaca;
+    border-color: #ef4444;
+  }
+  .progressBarWrap { background: var(--navy-light); border-radius: 999px; height: 8px; overflow: hidden; margin-bottom: 18px; }
+  #progressBar { height: 100%; background: linear-gradient(90deg, #a67900, var(--gold-brand)); width: 0%; transition: width 0.25s ease; }
+  .qMeta { display: flex; justify-content: space-between; color: var(--gold-brand); font-size: 0.85em; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; gap: 10px; }
+  .qText { font-size: 1.12em; margin-bottom: 15px; line-height: 1.6; color: var(--navy-dark); font-weight: 600; }
+  .qImageWrap { text-align: center; margin: 15px 0 20px; }
+  .qImageWrap img { max-width: 100%; max-height: 340px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+  .options label { display: flex; align-items: center; padding: 13px 16px; margin-bottom: 10px; border: 2px solid #e2e8f0; border-radius: 10px; cursor: pointer; background: #f8fafc; }
+  .options label.selected { border-color: var(--gold-brand); background: #fef9c3; font-weight: 600; }
+  .options input { margin-right: 12px; transform: scale(1.2); accent-color: var(--gold-brand); }
+  .navRow { display: flex; justify-content: space-between; margin-top: 25px; gap: 10px; flex-wrap: wrap; }
+  #palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 5px; margin: 14px 0; }
+  #palette button { padding: 8px 0; font-size: 0.85em; background: #e2e8f0; color: var(--navy-main); border-radius: 6px; }
+  #palette button.answered { background: var(--navy-main); color: var(--gold-brand); font-weight: bold; }
+  #palette button.current { outline: 3px solid var(--gold-brand); }
+  details.paletteWrap summary { cursor: pointer; font-weight: 600; color: var(--navy-main); margin-bottom: 10px; }
+  .scoreBig { font-size: 3em; font-weight: 800; color: var(--navy-main); text-align: center; margin: 15px 0 5px; }
+  .scoreBig.fail { color: var(--danger); }
+  .sync-status { padding: 12px; border-radius: 8px; margin: 15px 0; font-size: 0.9em; text-align: center; background: #f1f5f9; color: #475569; }
+  .sync-status.ok { background: #dcfce7; color: #166534; font-weight: 600; }
+  .sync-status.err { background: #fee2e2; color: #991b1b; }
+  .btn-report-float {
+    position: fixed; bottom: 20px; right: 20px; z-index: 1000;
+    background-color: var(--danger); color: #ffffff; padding: 10px 18px;
+    border-radius: 999px; font-size: 0.88em; font-weight: 600;
+    box-shadow: 0 4px 15px rgba(185, 28, 28, 0.4); display: inline-flex;
+    align-items: center; gap: 6px; border: none; cursor: pointer;
+  }
+  .report-modal {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(10, 25, 47, 0.75); z-index: 2000; justify-content: center; align-items: center; padding: 15px;
+  }
+  .report-modal-content {
+    background: #ffffff; border-radius: 12px; width: 100%; max-width: 650px; padding: 24px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4); border-top: 5px solid var(--gold-brand); position: relative;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .report-modal-content textarea {
+    width: 100%; height: 100px; border: 2px solid #cbd5e1; border-radius: 8px;
+    padding: 10px; font-family: inherit; font-size: 0.9em; margin: 10px 0 15px; resize: none; outline: none;
+  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+  .bio-table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+  .bio-table th, .bio-table td { border: 1px solid #cbd5e1; padding: 8px 12px; text-align: left; }
+  .bio-table th { background: #f1f5f9; color: var(--navy-main); }
+</style>
+</head>
+<body>
+
+<div class="network-status" id="netStatus">
+  <div class="status-dot" id="netDot"></div>
+  <span id="netText">Conectado</span>
+</div>
+
+<div class="container">
+  <div class="hero-banner-wrap">
+    <img id="bannerImage" src="" alt="Banner de Biología">
+  </div>
+
+  <div class="card" id="startScreen">
+    <h2 id="examTitleHeading">EXAMEN MODULAR BIOLOGÍA I</h2>
+    <div class="alert-box">⚠️ Cuentas con un tiempo límite de <strong>1 hora (60 minutos)</strong> y necesitas conexión a internet para registrar tu calificación.</div>
+    <p id="examDescription" style="color: #475569; font-size: 0.92em; line-height: 1.5;"></p>
+
+    <label for="studentNameInput">Nombre completo del alumno:</label>
+    <input type="text" id="studentNameInput" placeholder="Ej. Juan Pérez García" required>
+
+    <label for="studentGroupInput">Grupo:</label>
+    <input type="text" id="studentGroupInput" placeholder="Ej. Grupo 101" required>
+
+    <button class="btn-gold" onclick="startExam()">Comenzar Evaluación</button>
+  </div>
+
+  <div id="examScreen">
+    <div class="exam-header">
+      <div>👤 <span id="displayName"></span> | <span id="displayGroup" style="opacity: 0.85;"></span></div>
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <span style="font-size: 0.85em; color: var(--gold-brand); font-weight: 600;" id="headerMateriaTema"></span>
+        <div class="timer-badge" id="timerDisplay">⏱️ 01:00:00</div>
+      </div>
+    </div>
+
+    <div class="progressBarWrap"><div id="progressBar"></div></div>
+    <div class="card card-standalone" id="questionCard">
+      <details class="paletteWrap">
+        <summary>🗺️ Ver mapa de preguntas</summary>
+        <div id="palette"></div>
+      </details>
+      <div class="qMeta">
+        <span id="metaMateriaTema">Evaluación</span>
+        <span id="qCounter" style="white-space: nowrap;"></span>
+      </div>
+      <div class="qText" id="qText"></div>
+      <div id="qImageContainer" class="qImageWrap" style="display:none;"></div>
+      <div class="options" id="qOptions"></div>
+      <div class="navRow">
+        <button class="btn-secondary" id="prevBtn" onclick="goPrev()">◀ Anterior</button>
+        <button class="btn-danger" id="submitExamBtn" onclick="confirmSubmit()">Finalizar y Entregar</button>
+        <button class="btn-secondary" id="nextBtn" onclick="goNext()">Siguiente ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-standalone" id="resultScreen">
+    <h2>Resumen de Evaluación</h2>
+    <p id="resultDetails" style="color: #475569; font-size: 0.95em;"></p>
+    <div class="scoreBig" id="scoreBig"></div>
+    <div id="syncStatus" class="sync-status">Guardando resultados en Google Sheets...</div>
+  </div>
+</div>
+
+<!-- Botón y Modal de Reporte de Errores -->
+<button class="btn-report-float" onclick="openReportModal()">⚠️ Reportar error</button>
+
+<div class="report-modal" id="reportModal">
+  <div class="report-modal-content">
+    <h3>⚠️ Reportar error o problema</h3>
+    <p style="font-size: 0.88em; color: #475569; margin-bottom: 8px;">Describe el error detectado:</p>
+    <textarea id="reportComment" placeholder="Escribe aquí tu observación..."></textarea>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeReportModal()">Cancelar</button>
+      <button class="btn-danger" id="btnSendReport" onclick="submitReport()">Enviar reporte</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =========================================================
+// PANEL DE CONFIGURACIÓN PRINCIPAL
+// =========================================================
+const EXAM_TITULO_PRINCIPAL = "EXAMEN MODULAR BIOLOGÍA I";
+const EXAM_MATERIA          = "Biología";
+const EXAM_TEMA             = "EXAMEN MODULAR BIOLOGÍA I";
+const EXAM_BANNER           = "https://lh3.googleusercontent.com/d/1jpnFxa1-VkYvSd0t_djWYJexjhm79kn6";
+const GOOGLE_SCRIPT_URL     = "https://script.google.com/macros/s/AKfycbyoV6DPQbLVYFQiIr4lmzx7aopuWF7c0iBK1-i79ZrnFLDrl6wRB5oFPkUdKImSEZQd/exec";
+const EXAM_DURATION_SEC     = 3600; // 1 hora (60 minutos)
+
+// =========================================================
+// BANCO DE PREGUNTAS (44 REACTIVOS — SIN EXPLICACIONES)
+// =========================================================
+const questions = [
+  {
+    "q": "1. Ciencia que tiene por objeto el estudio de los seres vivos, su estructura, funcionamiento, origen, evolución y relaciones con el ambiente.",
+    "opts": ["Ecología.", "Biología.", "Fisiología.", "Bioquímica."],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "2. Un investigador analiza la estructura y organización de los tejidos que constituyen el hígado humano. ¿Qué rama de la biología aplica principalmente?",
+    "opts": ["Citología.", "Anatomía.", "Embriología.", "Histología."],
+    "correct": 3,
+    "img": null
+  },
+  {
+    "q": "3. Relaciona las ramas de la biología con su respectivo objeto de estudio.<br><br><table class='bio-table'><tr><th>Rama</th><th>Objeto de estudio</th></tr><tr><td>1. Micología</td><td>a. Insectos</td></tr><tr><td>2. Botánica</td><td>b. Hongos</td></tr><tr><td>3. Entomología</td><td>c. Bacterias</td></tr><tr><td>4. Bacteriología</td><td>d. Plantas</td></tr></table>",
+    "opts": ["1b, 2d, 3a, 4c.", "1c, 2a, 3d, 4b.", "1b, 2a, 3c, 4d.", "1d, 2b, 3a, 4c."],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "4. Rama de la biología encargada de estudiar las funciones y los mecanismos mediante los cuales operan las estructuras de los organismos vivos.",
+    "opts": ["Taxonomía.", "Morfología.", "Fisiología.", "Citología."],
+    "correct": 2,
+    "img": null
+  },
+  {
+    "q": "5. En el método científico, la explicación tentativa que se propone para responder a un problema de investigación recibe el nombre de",
+    "opts": ["conclusión.", "hipótesis.", "teoría.", "observación."],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "6. Ordena las siguientes etapas de un esquema básico del método científico.<br><br>1. Experimentación.<br>2. Formulación de hipótesis.<br>3. Elaboración de conclusiones.<br>4. Observación.<br>5. Análisis de resultados.<br>6. Planteamiento del problema.",
+    "opts": ["4, 2, 6, 1, 3, 5.", "6, 4, 1, 2, 5, 3.", "4, 6, 2, 5, 1, 3.", "4, 6, 2, 1, 5, 3."],
+    "correct": 3,
+    "img": null
+  },
+  {
+    "q": "7. Ordena de menor a mayor complejidad los siguientes niveles de organización biológica.<br><br>1. Tejido.<br>2. Organismo.<br>3. Molécula.<br>4. Órgano.<br>5. Célula.<br>6. Sistema de órganos.",
+    "opts": ["3, 1, 5, 4, 6, 2.", "5, 3, 1, 6, 4, 2.", "3, 5, 4, 1, 6, 2.", "3, 5, 1, 4, 6, 2."],
+    "correct": 3,
+    "img": null
+  },
+  {
+    "q": "8. El conjunto de organismos de una misma especie que habitan en un lugar y tiempo determinados constituye una",
+    "opts": ["comunidad.", "población.", "biosfera.", "asociación de ecosistemas."],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "9. En un lago habitan peces, algas, bacterias y otros organismos que interactúan entre sí y con factores como la temperatura, el agua y la luz. ¿Qué nivel de organización representa el conjunto descrito?",
+    "opts": ["Población.", "Comunidad.", "Ecosistema.", "Organismo."],
+    "correct": 2,
+    "img": null
+  },
+  {
+    "q": "10. Científico que, al observar cortes delgados de corcho mediante un microscopio, introdujo el término célula en 1665.",
+    "opts": ["Robert Hooke.", "Anton van Leeuwenhoek.", "Matthias Schleiden.", "Rudolf Virchow."],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "11. La invención del primer microscopio óptico compuesto se atribuye tradicionalmente a",
+    "opts": ["Robert Brown.", "Louis Pasteur.", "Theodor Schwann.", "Zacharias Janssen."],
+    "correct": 3,
+    "img": null
+  },
+  {
+    "q": "12. Científicos que establecieron que tanto los vegetales como los animales están constituidos por células, contribuyendo a la formulación de la teoría celular.",
+    "opts": ["Hooke y Leeuwenhoek.", "Schleiden y Schwann.", "Virchow y Pasteur.", "Darwin y Wallace."],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "13. El enunciado «toda célula procede de otra célula preexistente» corresponde al postulado de la teoría celular relacionado con la",
+    "opts": ["organización estructural.", "actividad metabólica.", "continuidad celular.", "composición química."],
+    "correct": 2,
+    "img": null
+  },
+  {
+    "q": "14. El hecho de que las actividades vitales de los organismos se realicen en sus células permite afirmar que la célula es la unidad",
+    "opts": [
+      "funcional de los seres vivos.",
+      "exclusivamente reproductiva de los seres vivos.",
+      "taxonómica de los seres vivos.",
+      "ecológica de los seres vivos."
+    ],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "15. La principal característica que permite distinguir a una célula procariota de una eucariota es que la primera",
+    "opts": [
+      "carece de material genético.",
+      "no posee membrana plasmática.",
+      "carece de ribosomas.",
+      "no presenta un núcleo delimitado por membrana."
+    ],
+    "correct": 3,
+    "img": null
+  },
+  {
+    "q": "16. Son estructuras presentes tanto en células procariotas como en células eucariotas.",
+    "opts": [
+      "Núcleo, ribosomas y aparato de Golgi.",
+      "Membrana plasmática, ribosomas y material genético.",
+      "Mitocondrias, citoplasma y membrana plasmática.",
+      "Retículo endoplásmico, ribosomas y núcleo."
+    ],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "17. Selecciona las características correspondientes a una célula eucariota vegetal.<br><br>1. Pared celular de celulosa.<br>2. Cloroplastos.<br>3. Nucleoide.<br>4. Vacuola central desarrollada.<br>5. Ausencia de núcleo definido.",
+    "opts": ["1, 3, 5.", "2, 3, 4.", "1, 2, 4.", "2, 4, 5."],
+    "correct": 2,
+    "img": null
+  },
+  {
+    "q": "18. Al analizar una muestra microscópica se identifica un organismo unicelular que posee núcleo definido, mitocondrias y una pared celular constituida principalmente por quitina. ¿A qué tipo de célula corresponde?",
+    "opts": ["Eucariota fúngica.", "Procariota bacteriana.", "Eucariota vegetal.", "Eucariota animal."],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "19. Una bacteria adquiere resistencia a un antibiótico después de recibir un plásmido de otra bacteria mediante contacto directo. Este mecanismo se denomina",
+    "opts": ["transformación.", "conjugación.", "transducción.", "fisión binaria."],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "20. ¿Cuáles son los seis bioelementos primarios que constituyen la mayor parte de la materia viva?",
+    "opts": [
+      "C, H, O, Na, K y Ca.",
+      "C, N, Fe, Mg, P y S.",
+      "C, H, O, N, P y S.",
+      "H, O, Ca, Cl, Na y K."
+    ],
+    "correct": 2,
+    "img": null
+  },
+  {
+    "q": "21. Bioelemento considerado la base estructural de las moléculas orgánicas",
+    "opts": ["Nitrógeno.", "Carbono.", "Oxígeno.", "Fósforo."],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "22. ¿Cuáles de las siguientes sustancias corresponden a biomoléculas inorgánicas presentes en los seres vivos?",
+    "opts": [
+      "Agua y sales minerales.",
+      "Glucosa y agua.",
+      "Almidón y sales minerales.",
+      "Celulosa y glucógeno."
+    ],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "23. Los carbohidratos están constituidos principalmente por los elementos",
+    "opts": [
+      "carbono, hidrógeno y nitrógeno.",
+      "carbono, hidrógeno y oxígeno.",
+      "carbono, oxígeno y fósforo.",
+      "hidrógeno, nitrógeno y azufre."
+    ],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "24. Selecciona el grupo integrado exclusivamente por monosacáridos.",
+    "opts": [
+      "Glucosa, sacarosa y fructosa.",
+      "Maltosa, lactosa y galactosa.",
+      "Glucosa, fructosa y galactosa.",
+      "Ribosa, almidón y glucosa."
+    ],
+    "correct": 2,
+    "img": null
+  },
+  {
+    "q": "25. De acuerdo con el número de átomos de carbono que poseen, la ribosa y la glucosa se clasifican, respectivamente, como",
+    "opts": [
+      "pentosa y hexosa.",
+      "hexosa y pentosa.",
+      "triosa y pentosa.",
+      "pentosa y tetrosa."
+    ],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "26. Relaciona cada disacárido con los monosacáridos que lo constituyen.<br><br><table class='bio-table'><tr><th>Disacárido</th><th>Monosacáridos</th></tr><tr><td>1. Sacarosa</td><td>a. Glucosa + glucosa</td></tr><tr><td>2. Lactosa</td><td>b. Glucosa + fructosa</td></tr><tr><td>3. Maltosa</td><td>c. Glucosa + galactosa</td></tr></table>",
+    "opts": ["1a, 2b, 3c.", "1c, 2a, 3b.", "1b, 2a, 3c.", "1b, 2c, 3a."],
+    "correct": 3,
+    "img": null
+  },
+  {
+    "q": "27. Polisacárido que constituye la principal forma de almacenamiento de carbohidratos en los animales, particularmente en el hígado y los músculos.",
+    "opts": ["Almidón.", "Glucógeno.", "Celulosa.", "Quitina."],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "28. Relaciona los siguientes polisacáridos con su función biológica.<br><br><table class='bio-table'><tr><th>Polisacárido</th><th>Función</th></tr><tr><td>1. Almidón</td><td>a. Componente del exoesqueleto de artrópodos</td></tr><tr><td>2. Celulosa</td><td>b. Reserva energética vegetal</td></tr><tr><td>3. Quitina</td><td>c. Componente estructural de la pared celular vegetal</td></tr></table>",
+    "opts": ["1b, 2c, 3a.", "1a, 2b, 3c.", "1c, 2a, 3b.", "1b, 2a, 3c."],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "29. El enlace químico mediante el cual se unen dos monosacáridos para formar un disacárido se denomina",
+    "opts": ["peptídico.", "fosfodiéster.", "glucosídico.", "puente de hidrógeno."],
+    "correct": 2,
+    "img": null
+  },
+  {
+    "q": "30. La propiedad de la membrana plasmática que le permite regular el intercambio de sustancias entre el medio intracelular y extracelular se denomina",
+    "opts": [
+      "impermeabilidad absoluta.",
+      "permeabilidad selectiva.",
+      "conductividad eléctrica.",
+      "rigidez estructural."
+    ],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "31. El oxígeno atraviesa directamente la membrana plasmática desde una región de mayor concentración hacia otra de menor concentración, sin gasto energético. Este mecanismo corresponde a",
+    "opts": [
+      "transporte activo.",
+      "endocitosis.",
+      "difusión facilitada.",
+      "difusión simple."
+    ],
+    "correct": 3,
+    "img": null
+  },
+  {
+    "q": "32. Una célula incorpora glucosa mediante un transportador de membrana, a favor de su gradiente de concentración y sin gasto directo de ATP. ¿Qué mecanismo de transporte utiliza?",
+    "opts": [
+      "Difusión facilitada.",
+      "Transporte activo primario.",
+      "Ósmosis.",
+      "Exocitosis."
+    ],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "33. La bomba de sodio-potasio utiliza ATP para transportar iones en contra de sus respectivos gradientes de concentración. Este proceso es un ejemplo de",
+    "opts": [
+      "difusión simple.",
+      "transporte activo.",
+      "difusión facilitada.",
+      "ósmosis."
+    ],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "34. Relaciona los organelos celulares con sus respectivas funciones.<br><br><table class='bio-table'><tr><th>Organelo</th><th>Función</th></tr><tr><td>1. Retículo endoplásmico rugoso</td><td>a. Digestión intracelular</td></tr><tr><td>2. Aparato de Golgi</td><td>b. Síntesis de sustancias destinadas a la secreción</td></tr><tr><td>3. Lisosoma</td><td>c. Modificación, clasificación y empaquetamiento de sustancias</td></tr></table>",
+    "opts": ["1a, 2b, 3c.", "1c, 2a, 3b.", "1b, 2c, 3a.", "1b, 2a, 3c."],
+    "correct": 2,
+    "img": null
+  },
+  {
+    "q": "35. ¿Cuál de las siguientes funciones corresponde principalmente al retículo endoplásmico liso?",
+    "opts": [
+      "Participación en la desintoxicación celular.",
+      "Digestión de partículas fagocitadas.",
+      "Producción de lípidos.",
+      "Organización de los microtúbulos."
+    ],
+    "correct": 2,
+    "img": null
+  },
+  {
+    "q": "36. Organelo de las células vegetales que participa en el almacenamiento de sustancias, la regulación del contenido de agua y el mantenimiento de la turgencia celular.",
+    "opts": [
+      "Aparato de Golgi.",
+      "Lisosoma.",
+      "Vacuola central.",
+      "Retículo endoplásmico."
+    ],
+    "correct": 2,
+    "img": null
+  },
+  {
+    "q": "37. Estructura celular constituida por una red de filamentos que participa en el mantenimiento de la forma celular, el movimiento y la organización interna de los organelos.",
+    "opts": [
+      "Citoesqueleto.",
+      "Pared celular.",
+      "Membrana nuclear.",
+      "Matriz extracelular."
+    ],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "38. La presencia de ribosomas adheridos a la superficie del retículo endoplásmico rugoso le permite participar principalmente en la",
+    "opts": [
+      "degradación de sustancias tóxicas.",
+      "síntesis de proteínas destinadas a la secreción.",
+      "digestión intracelular.",
+      "acumulación de sales minerales."
+    ],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "39. Estructura celular no membranosa encargada de realizar la síntesis de proteínas mediante el proceso de traducción.",
+    "opts": ["Lisosoma.", "Centrosoma.", "Ribosoma.", "Nucléolo."],
+    "correct": 2,
+    "img": null
+  },
+  {
+    "q": "40. Componente acuoso del citoplasma en el que se encuentran suspendidos los organelos celulares y se llevan a cabo diversas reacciones metabólicas.",
+    "opts": [
+      "Citosol.",
+      "Nucleoplasma.",
+      "Citoesqueleto.",
+      "Matriz extracelular."
+    ],
+    "correct": 0,
+    "img": null
+  },
+  {
+    "q": "41. Una célula especializada en la secreción de sustancias presenta un organelo muy desarrollado, constituido por sacos membranosos aplanados y apilados, denominados cisternas, asociados a vesículas. ¿De qué organelo se trata?",
+    "opts": ["Lisosoma.", "Ribosoma.", "Vacuola.", "Aparato de Golgi."],
+    "correct": 3,
+    "img": null
+  },
+  {
+    "q": "42. Los organelos que contienen enzimas hidrolíticas capaces de degradar componentes celulares deteriorados son los",
+    "opts": ["ribosomas.", "lisosomas.", "centrosomas.", "cloroplastos."],
+    "correct": 1,
+    "img": null
+  },
+  {
+    "q": "43. Los organelos celulares señalados con las letras A, B y C en la imagen anterior corresponden, respectivamente, a",
+    "opts": [
+      "Nucléolo, retículo endoplásmico liso y mitocondria.",
+      "Núcleo, aparato de Golgi y lisosoma.",
+      "Núcleo, retículo endoplásmico rugoso y mitocondria.",
+      "Nucléolo, retículo endoplásmico liso y aparato de Golgi."
+    ],
+    "correct": 2,
+    "img": "https://lh3.googleusercontent.com/d/1P22-QwqNVLnemLkxNqpEVzHRFXxPCEQ6"
+  },
+  {
+    "q": "44. De acuerdo con la siguiente imagen, ¿qué mecanismo de transporte a través de la membrana plasmática se representa?",
+    "opts": [
+      "Difusión simple.",
+      "Transporte activo.",
+      "Ósmosis.",
+      "Difusión facilitada."
+    ],
+    "correct": 3,
+    "img": "https://lh3.googleusercontent.com/d/1L2WcfeluWcTERJ-7320lHa5aD5ee_8vX"
+  }
+];
+
+// =========================================================
+// LÓGICA DEL SISTEMA (TEMPORIZADOR DE 1 HORA)
+// =========================================================
+let currentIndex = 0;
+let studentName = "";
+let studentGroup = "";
+let answers = new Array(questions.length).fill(null);
+let finished = false;
+let remainingSeconds = EXAM_DURATION_SEC;
+let timerInterval = null;
+const letters = ["A", "B", "C", "D"];
+
+document.addEventListener("DOMContentLoaded", () => {
+  const bannerEl = document.getElementById("bannerImage");
+  if (EXAM_BANNER) {
+    bannerEl.src = EXAM_BANNER;
+    bannerEl.parentElement.style.display = "block";
+  } else {
+    bannerEl.parentElement.style.display = "none";
+  }
+  document.title = EXAM_TITULO_PRINCIPAL;
+  document.getElementById("examTitleHeading").textContent = EXAM_TITULO_PRINCIPAL;
+  document.getElementById("examDescription").innerHTML = "Evaluación correspondiente a <strong>" + EXAM_TITULO_PRINCIPAL + "</strong>. Consta de <strong>" + questions.length + " reactivos</strong> y un tiempo máximo de <strong>1 hora</strong>. Al finalizar, tu calificación se registrará directamente en el sistema.";
+  document.getElementById("metaMateriaTema").textContent = EXAM_MATERIA + " · Modular I";
+  document.getElementById("headerMateriaTema").textContent = EXAM_TITULO_PRINCIPAL;
+  updateTimerDisplay();
+});
+
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('copy', e => { if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') e.preventDefault(); });
+document.addEventListener('cut', e => { if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') e.preventDefault(); });
+document.addEventListener('selectstart', e => { if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') e.preventDefault(); });
+document.addEventListener('keydown', e => {
+  if (e.keyCode === 123 || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j' || e.key === 'C' || e.key === 'c')) || (e.ctrlKey && (e.key === 'U' || e.key === 'u' || e.key === 'S' || e.key === 's'))) { e.preventDefault(); return false; }
+});
+window.addEventListener('beforeunload', function (e) {
+  if (!finished && document.getElementById('examScreen').style.display === 'block') {
+    e.preventDefault(); e.returnValue = '¿Seguro que quieres salir del examen?'; return e.returnValue;
+  }
+});
+
+function updateOnlineStatus() {
+  const dot = document.getElementById('netDot');
+  const text = document.getElementById('netText');
+  if (navigator.onLine) { dot.className = 'status-dot'; text.textContent = 'Conectado'; } 
+  else { dot.className = 'status-dot offline'; text.textContent = 'Sin conexión'; }
+}
+window.addEventListener('online', updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+updateOnlineStatus();
+
+function formatTime(totalSecs) {
+  const hrs = Math.floor(totalSecs / 3600);
+  const mins = Math.floor((totalSecs % 3600) / 60);
+  const secs = totalSecs % 60;
+  return String(hrs).padStart(2, '0') + ":" + String(mins).padStart(2, '0') + ":" + String(secs).padStart(2, '0');
+}
+
+function updateTimerDisplay() {
+  const display = document.getElementById('timerDisplay');
+  display.textContent = "⏱️ " + formatTime(remainingSeconds);
+  display.classList.toggle('warning', remainingSeconds <= 300);
+}
+
+function startTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    if (finished) {
+      clearInterval(timerInterval);
+      return;
+    }
+    remainingSeconds--;
+    updateTimerDisplay();
+    if (remainingSeconds <= 0) {
+      clearInterval(timerInterval);
+      alert("⏰ El tiempo de 1 hora ha finalizado. Tu evaluación se enviará automáticamente.");
+      finishExam();
+    }
+  }, 1000);
+}
+
+function startExam() {
+  const nameInput = document.getElementById('studentNameInput');
+  const groupInput = document.getElementById('studentGroupInput');
+  if (!nameInput.value.trim() || !groupInput.value.trim()) {
+    alert("Por favor completa tu Nombre y Grupo antes de iniciar.");
+    return;
+  }
+  studentName = nameInput.value.trim();
+  studentGroup = groupInput.value.trim();
+
+  document.getElementById('displayName').textContent = studentName;
+  document.getElementById('displayGroup').textContent = studentGroup;
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('examScreen').style.display = 'block';
+
+  buildPalette();
+  renderQuestion();
+  startTimer();
+}
+
+function renderQuestion() {
+  const q = questions[currentIndex];
+  document.getElementById('qCounter').textContent = "Reactivo " + (currentIndex + 1) + " de " + questions.length;
+  document.getElementById('qText').innerHTML = q.q;
+
+  const imgContainer = document.getElementById('qImageContainer');
+  if (q.img) {
+    imgContainer.innerHTML = '<img src="' + q.img + '" alt="Figura del reactivo">';
+    imgContainer.style.display = 'block';
+  } else {
+    imgContainer.innerHTML = '';
+    imgContainer.style.display = 'none';
+  }
+
+  const optWrap = document.getElementById('qOptions');
+  optWrap.innerHTML = '';
+  q.opts.forEach((optText, i) => {
+    const label = document.createElement('label');
+    label.className = answers[currentIndex] === i ? 'selected' : '';
+    label.innerHTML = '<input type="radio" name="opt" value="' + i + '" ' + (answers[currentIndex] === i ? 'checked' : '') + '><span><strong>' + letters[i] + ')</strong> ' + optText + '</span>';
+    label.onclick = () => selectAnswer(i);
+    optWrap.appendChild(label);
+  });
+
+  document.getElementById('prevBtn').disabled = currentIndex === 0;
+  document.getElementById('nextBtn').textContent = currentIndex === questions.length - 1 ? 'Último reactivo' : 'Siguiente ▶';
+  document.getElementById('progressBar').style.width = Math.round((answers.filter(a => a !== null).length / questions.length) * 100) + '%';
+  refreshPalette();
+  
+  if (window.MathJax && typeof MathJax.typesetPromise === 'function') {
+    MathJax.typesetPromise([document.getElementById('questionCard')]).catch((err) => console.log(err.message));
+  }
+}
+
+function selectAnswer(i) { answers[currentIndex] = i; renderQuestion(); }
+function goNext() { if (currentIndex < questions.length - 1) { currentIndex++; renderQuestion(); } }
+function goPrev() { if (currentIndex > 0) { currentIndex--; renderQuestion(); } }
+
+function buildPalette() {
+  const palette = document.getElementById('palette');
+  palette.innerHTML = '';
+  questions.forEach((q, i) => {
+    const btn = document.createElement('button');
+    btn.textContent = i + 1;
+    btn.onclick = () => { currentIndex = i; renderQuestion(); };
+    btn.id = 'pal-' + i;
+    palette.appendChild(btn);
+  });
+}
+
+function refreshPalette() {
+  questions.forEach((_, i) => {
+    const btn = document.getElementById('pal-' + i);
+    if(btn) {
+      btn.classList.toggle('answered', answers[i] !== null);
+      btn.classList.toggle('current', i === currentIndex);
+    }
+  });
+}
+
+function confirmSubmit() {
+  const unanswered = answers.filter(a => a === null).length;
+  const msg = unanswered > 0
+    ? "Tienes " + unanswered + " reactivo(s) sin responder. ¿Deseas finalizar y enviar de todos modos?"
+    : "¿Estás seguro de finalizar y enviar tu evaluación?";
+  if (window.confirm(msg)) {
+    finishExam();
+  }
+}
+
+function finishExam() {
+  if (finished) return;
+  finished = true;
+  if (timerInterval) clearInterval(timerInterval);
+
+  document.getElementById('examScreen').style.display = 'none';
+  document.getElementById('resultScreen').style.display = 'block';
+
+  let totalCorrect = 0;
+
+  questions.forEach((q, i) => { 
+    if (answers[i] === q.correct) totalCorrect++; 
+  });
+  
+  const pct = ((totalCorrect / questions.length) * 100).toFixed(1);
+  const tiempoUsado = formatTime(EXAM_DURATION_SEC - remainingSeconds);
+
+  document.getElementById('resultDetails').innerHTML = "<strong>Materia:</strong> " + EXAM_MATERIA + "<br><strong>Examen:</strong> " + EXAM_TITULO_PRINCIPAL + "<br><strong>Alumno:</strong> " + studentName + " | <strong>Grupo:</strong> " + studentGroup + "<br><strong>Tiempo utilizado:</strong> " + tiempoUsado;
+  document.getElementById('scoreBig').textContent = totalCorrect + "/" + questions.length + " (" + pct + "%)";
+  document.getElementById('scoreBig').classList.toggle('fail', parseFloat(pct) < 60);
+
+  sendDataToGoogleSheets({
+    fecha: new Date().toLocaleDateString(),
+    materia: EXAM_MATERIA,
+    tema: EXAM_TEMA,
+    nombre: studentName,
+    grupo: studentGroup,
+    tiempoUtilizado: tiempoUsado,
+    puntajeGeneral: totalCorrect + "/" + questions.length + " (" + pct + "%)"
+  });
+}
+
+function sendDataToGoogleSheets(payload) {
+  const syncEl = document.getElementById('syncStatus');
+  syncEl.textContent = "Sincronizando con Google Sheets...";
+
+  fetch(GOOGLE_SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  })
+  .then(() => {
+    syncEl.className = "sync-status ok";
+    syncEl.textContent = "Calificación enviada con éxito";
+  })
+  .catch(err => {
+    syncEl.className = "sync-status err";
+    syncEl.textContent = "⚠️ Error al registrar: " + err.message;
+  });
+}
+
+function openReportModal() { document.getElementById('reportModal').style.display = 'flex'; }
+function closeReportModal() { document.getElementById('reportModal').style.display = 'none'; }
+
+function submitReport() {
+  const comment = document.getElementById('reportComment').value.trim();
+  if (!comment) { alert("Escribe tu observación antes de enviar."); return; }
+  
+  const sendBtn = document.getElementById('btnSendReport');
+  sendBtn.disabled = true;
+  sendBtn.textContent = "Enviando...";
+
+  const payload = {
+    tipo: "reporte_error",
+    fecha: new Date().toLocaleDateString(),
+    examen: EXAM_TITULO_PRINCIPAL,
+    nombre: studentName || "Anónimo",
+    grupo: studentGroup || "Sin grupo",
+    ubicacion: "Reactivo " + (currentIndex + 1),
+    comentario: comment
+  };
+
+  fetch(GOOGLE_SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  })
+  .then(() => {
+    alert("✅ Reporte enviado con éxito.");
+    closeReportModal();
+  })
+  .catch(err => {
+    alert("⚠️ Error: " + err.message);
+  })
+  .finally(() => {
+    sendBtn.disabled = false;
+    sendBtn.textContent = "Enviar reporte";
+  });
+}
+</script>
+</body>
+</html>
